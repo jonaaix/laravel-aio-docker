@@ -88,8 +88,13 @@ supervisor_add_vite_dev_if_enabled() {
    if [ "$DEV_NPM_RUN_DEV" != "true" ] || [ "$ENV_DEV" != "true" ]; then
       return 0
    fi
-   log_step "Adding Vite dev server..."
-   _supervisor_append "vite-dev-server.conf"
+   resolve_js_package_manager
+   log_step "Adding Vite dev server ($JS_PM)..."
+   if [ "$JS_PM" = "bun" ]; then
+      _supervisor_append "vite-dev-server.bun.conf"
+   else
+      _supervisor_append "vite-dev-server.conf"
+   fi
 }
 
 # Validates OCTANE_SERVER env / config consistency, then appends octane worker config.

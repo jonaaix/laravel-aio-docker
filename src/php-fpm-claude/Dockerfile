@@ -65,6 +65,10 @@ RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh
 
 RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsS -o /tmp/installer.sh https://starship.rs/install.sh && sh /tmp/installer.sh -y -b /usr/local/bin && rm /tmp/installer.sh
 
+# Bun lives outside the persisted home so every container gets the image's version.
+RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://bun.sh/install && BUN_INSTALL=/opt/bun bash /tmp/installer.sh && rm /tmp/installer.sh \
+ && ln -s /opt/bun/bin/bun /usr/local/bin/bun
+
 # Create non-root user with UID 1000 to match host user
 RUN groupadd -g 1000 laravel \
  && useradd -m -u 1000 -g laravel -s /bin/bash laravel \

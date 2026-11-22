@@ -1,5 +1,5 @@
 # Laravel application boot lifecycle: env, cache paths, Passport keys, composer,
-# npm, optimize, migrate, seed, maintenance mode.
+# JS dependencies, optimize, migrate, seed, maintenance mode.
 #
 # All Laravel-dependent functions self-gate on SKIP_LARAVEL_BOOT — when that env is
 # "true", the driver still runs through every phase but Laravel-bound steps no-op
@@ -163,39 +163,54 @@ composer_install() {
    log_ok "Composer installed"
 }
 
-npm_install() {
+resolve_js_package_manager() {
+   case "$JS_PACKAGE_MANAGER" in
+      npm|bun)
+         JS_PM="$JS_PACKAGE_MANAGER"
+         return 0
+         ;;
+      "") ;;
+      *) log_warn "JS_PACKAGE_MANAGER must be npm or bun, got '$JS_PACKAGE_MANAGER'. Detecting from the lockfile instead." ;;
+   esac
+   if [ -f "bun.lock" ] || [ -f "bun.lockb" ]; then
+      JS_PM=bun
+   else
+      JS_PM=npm
+   fi
+}
+
+install_js_dependencies() {
    [ "$SKIP_LARAVEL_BOOT" != "true" ] || return 0
    if [ "$ENABLE_DOCKERFILE_STRATEGY" = "true" ]; then
       return 0
    fi
-   log_info "Installing NPM..."
-   if [ "$ENV_DEV" = "true" ]; then
-      if [ ! -d "node_modules" ]; then
-         npm install --no-audit
-      elif [ "$DEV_FORCE_NPM_INSTALL" = "true" ]; then
-         npm install --no-audit
-      else
-         log_skip "node_modules already exists, skipping npm install"
-         return 0
-      fi
+   resolve_js_package_manager
+   if [ "$ENV_DEV" = "true" ] && [ -d "node_modules" ] && [ "$DEV_FORCE_NPM_INSTALL" != "true" ]; then
+      log_skip "node_modules already exists, skipping $JS_PM install"
+      return 0
+   fi
+   log_info "Installing JS dependencies with $JS_PM..."
+   if [ "$JS_PM" = "bun" ]; then
+      bun install
    else
       npm install --no-audit
    fi
-   log_ok "NPM installed"
+   log_ok "JS dependencies installed"
 }
 
-npm_build() {
+build_js_assets() {
    [ "$SKIP_LARAVEL_BOOT" != "true" ] || return 0
    if [ "$ENABLE_DOCKERFILE_STRATEGY" = "true" ]; then
       return 0
    fi
    if [ "$ENV_DEV" = "true" ]; then
-      log_skip "ENV_DEV=true, skipping npm build"
+      log_skip "ENV_DEV=true, skipping asset build"
       return 0
    fi
-   log_info "Building NPM..."
-   npm run build
-   log_ok "NPM built"
+   resolve_js_package_manager
+   log_info "Building assets with $JS_PM..."
+   "$JS_PM" run build
+   log_ok "Assets built"
 }
 
 optimize_laravel() {

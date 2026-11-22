@@ -41,9 +41,9 @@ log_phase "📦  Composer & Octane"
 composer_install
 ensure_octane_installed
 
-log_phase "📦  NPM"
-npm_install
-npm_build
+log_phase "📦  JS dependencies"
+install_js_dependencies
+build_js_assets
 
 log_phase "⚡  Laravel optimization"
 optimize_laravel

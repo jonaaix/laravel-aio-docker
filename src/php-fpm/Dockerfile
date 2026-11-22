@@ -59,6 +59,11 @@ ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 # Starship prompt for interactive shells (laravel user)
 RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsS -o /tmp/installer.sh https://starship.rs/install.sh && sh /tmp/installer.sh -y -b /usr/local/bin && rm /tmp/installer.sh
 
+# Bun lives outside the persisted home so every container gets the image's version.
+RUN apk add --no-cache libstdc++ libgcc \
+ && curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://bun.sh/install && BUN_INSTALL=/opt/bun bash /tmp/installer.sh && rm /tmp/installer.sh \
+ && ln -s /opt/bun/bin/bun /usr/local/bin/bun
+
 RUN mkdir -p /home/laravel/.config \
  && printf '%s\n' \
     'eval "$(starship init bash)"' \
