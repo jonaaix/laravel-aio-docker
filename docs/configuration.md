@@ -35,8 +35,8 @@ Active only when `ENV_DEV: true`.
 
 | Variable | Description |
 | :--- | :--- |
-| `DEV_FORCE_NPM_INSTALL` | Forces `npm install` on every container start. |
-| `DEV_NPM_RUN_DEV` | Runs `npm run dev` (Vite) on container start. |
+| `DEV_FORCE_NPM_INSTALL` | Forces the JS dependency install (`npm install` or `bun install`) on every container start. |
+| `DEV_NPM_RUN_DEV` | Runs the Vite dev server on container start, through the resolved package manager (`npm run dev` or `bun run dev`, see `JS_PACKAGE_MANAGER`). |
 | `DEV_ENABLE_XDEBUG` | Enables Xdebug extension. See [Xdebug](/development/xdebug). |
 
 ## AI features
@@ -109,3 +109,4 @@ Control Laravel's maintenance mode during container boot (e.g., for deployments)
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `ENABLE_DOCKERFILE_STRATEGY` | `false` | Skips `composer install`, `npm install`, and `npm run build` at runtime — assumes they were already done during image build. The entrypoint runs `composer run-script post-autoload-dump` instead. See [Dockerfile strategy](/deployment/dockerfile-strategy). |
+| `JS_PACKAGE_MANAGER` | _(auto)_ | `npm` or `bun` for the JS dependency install and asset build. Unset: Bun if the project has a `bun.lock` or `bun.lockb`, npm otherwise. |
