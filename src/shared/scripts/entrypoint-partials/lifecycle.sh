@@ -1,24 +1,6 @@
 # Banner, user info, shutdown handler, custom-script hooks, env-file reading, wait-forever.
 
 print_banner() {
-   # The ai-agent variant is PHP-free and not a Laravel app — show its own banner
-   # instead of the LARAVEL AIO wordmark.
-   if [ "$IMAGE_VARIANT" = "ai-agent" ]; then
-      cat <<'BANNER'
-
- █████╗ ██╗    █████╗  ██████╗ ███████╗███╗   ██╗████████╗
-██╔══██╗██║   ██╔══██╗██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝
-███████║██║   ███████║██║  ███╗█████╗  ██╔██╗ ██║   ██║
-██╔══██║██║   ██╔══██║██║   ██║██╔══╝  ██║╚██╗██║   ██║
-██║  ██║██║   ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║
-╚═╝  ╚═╝╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝
-
-BANNER
-      log_info "User: $(whoami), UID: $(id -u)"
-      log_info "Laravel AIO — agent runtime (variant: ${IMAGE_VARIANT})"
-      return 0
-   fi
-
    cat <<'BANNER'
 
 ██╗      █████╗ ██████╗  █████╗ ██╗   ██╗███████╗██╗          █████╗   ██╗   ██████╗
@@ -67,7 +49,6 @@ shutdown_handler() {
    log_phase "🛑  Graceful shutdown"
 
    # Cache the artisan command list once to avoid booting Laravel multiple times.
-   # php may be absent entirely (e.g. the ai-agent variant) — then only Supervisor is stopped.
    local artisan_commands
    artisan_commands=$(php artisan 2>/dev/null || true)
 

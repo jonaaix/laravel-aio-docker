@@ -4,11 +4,7 @@
 SUPERVISOR_COMPILED=/etc/supervisor/conf.d/laravel-worker-compiled.conf
 
 init_supervisor_config() {
-   # The default header logs under /app/storage (Laravel). The agent variant has no
-   # such tree, so it uses a header that writes to a path laravel can always write.
-   local header=/etc/supervisor/conf.d/supervisor-header.conf
-   [ "$IMAGE_VARIANT" = "ai-agent" ] && header=/etc/supervisor/conf.d/supervisor-header.ai-agent.conf
-   cat "$header" > "$SUPERVISOR_COMPILED"
+   cat /etc/supervisor/conf.d/supervisor-header.conf > "$SUPERVISOR_COMPILED"
 }
 
 # Internal: append a worker config file to the compiled config.
@@ -58,19 +54,19 @@ supervisor_add_reverb_if_enabled() {
 
 # Playwright MCP HTTP daemon — registered globally in the image as
 # `claude mcp add --transport http playwright http://localhost:9223/mcp`. Runs in both
-# claude-capable variants regardless of ENABLE_CLAUDE_THREADS: an interactive shell can
+# fpm-claude variants regardless of ENABLE_CLAUDE_THREADS: an interactive shell can
 # open a Claude session at any time and expects the MCP to already be up.
 supervisor_add_playwright_mcp() {
-   case "$IMAGE_VARIANT" in fpm-claude|ai-agent) ;; *) return 0 ;; esac
+   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
    log_step "Adding Playwright MCP server..."
    _supervisor_append "playwright-mcp.conf"
 }
 
-# claude-threads worker — opt-in in both claude-capable variants (fpm-claude, ai-agent)
+# claude-threads worker — opt-in in the fpm-claude variants
 # via ENABLE_CLAUDE_THREADS (legacy alias: DEV_ENABLE_CLAUDE_THREADS). Not tied to ENV_DEV.
 # _ai_threads_enabled is defined in claude.sh (sourced before this runs).
 supervisor_add_claude_threads_if_enabled() {
-   case "$IMAGE_VARIANT" in fpm-claude|ai-agent) ;; *) return 0 ;; esac
+   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
    _ai_threads_enabled || return 0
    log_step "Adding claude-threads worker..."
    _supervisor_append "claude-threads.conf"

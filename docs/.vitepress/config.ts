@@ -46,7 +46,6 @@ export default defineConfig({
         text: 'AI Variants',
         items: [
           { text: 'fpm-claude', link: '/variants/fpm-claude' },
-          { text: 'ai-agent', link: '/variants/ai-agent' },
         ],
       },
       { text: 'Configuration', link: '/configuration' },

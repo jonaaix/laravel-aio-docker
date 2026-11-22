@@ -41,14 +41,14 @@ Active only when `ENV_DEV: true`.
 
 ## AI features
 
-Configuration for the Claude-capable variants ([`fpm-claude`](/variants/fpm-claude) and [`ai-agent`](/variants/ai-agent)). All opt-in and **not** gated on `ENV_DEV`.
+Configuration for the [`fpm-claude`](/variants/fpm-claude) variants. All opt-in and **not** gated on `ENV_DEV`.
 
-| Variable | Applies to | Description |
-| :--- | :--- | :--- |
-| `AI_PERSONA_FILE` | both | Path to a persona Markdown file, appended **last** to the agent's `CLAUDE.md` so it takes precedence over the shipped defaults. Default `/app/AI_PERSONA.md`; applied only if the file is present. |
-| `ENABLE_CLAUDE_THREADS` | both | Start the claude-threads Mattermost/Slack bridge (under Supervisor) and add its chat prompt. On `fpm-claude` it also adds the AI git workflow. |
-| `ENABLE_AI_NONTECH_MODE` | both | Append the non-technical prompt — speaks in features instead of code, hides paths/errors/commands, verifies via the app UI. |
-| `ENABLE_AI_SOFTDEV_MODE` | both | Append the chat-friendly developer prompt — short answers, summarized tool output, proactive on routine commands. |
+| Variable | Description |
+| :--- | :--- |
+| `AI_PERSONA_FILE` | Path to a persona Markdown file, appended **last** to the agent's `CLAUDE.md` so it takes precedence over the shipped defaults. Default `/app/AI_PERSONA.md`; applied only if the file is present. |
+| `ENABLE_CLAUDE_THREADS` | Start the claude-threads Mattermost/Slack bridge (under Supervisor) and add its chat prompt and the AI git workflow. |
+| `ENABLE_AI_NONTECH_MODE` | Append the non-technical prompt — speaks in features instead of code, hides paths/errors/commands, verifies via the app UI. |
+| `ENABLE_AI_SOFTDEV_MODE` | Append the chat-friendly developer prompt — short answers, summarized tool output, proactive on routine commands. |
 
 ## Production Automation
 

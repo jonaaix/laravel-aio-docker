@@ -8,7 +8,7 @@
 
 <p align="center">
 A production-ready, all-in-one Docker runtime for Laravel apps.<br>
-PHP-FPM, FrankenPHP, RoadRunner, OpenSwoole — plus the fpm-claude and ai-agent variants for AI-assisted work.
+PHP-FPM, FrankenPHP, RoadRunner, OpenSwoole — plus the fpm-claude variant for AI-assisted coding.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@ PHP-FPM, FrankenPHP, RoadRunner, OpenSwoole — plus the fpm-claude and ai-agent
 
 ## Highlights
 
-- **6 image variants** — PHP-FPM (default), FrankenPHP, RoadRunner, OpenSwoole, plus `fpm-claude` and `ai-agent` for AI-assisted work
+- **5 image variants** — PHP-FPM (default), FrankenPHP, RoadRunner, OpenSwoole, plus `fpm-claude` for AI-assisted coding
 - **Zero-config boot** — composer install, npm build, Laravel optimize, migrations, queue / horizon / reverb / octane workers all wired up through environment variables
 - **Same image, dev to production** — mount your code for hot-reload dev, or bake it into a custom image for immutable deploys; `compose.yaml` is the only thing that changes
 - **Native Docker tooling, no abstractions** — no custom CLI to learn, no Sail-style wrapper layer, full control of build and runtime
@@ -117,16 +117,6 @@ ghcr.io/jonaaix/laravel-aio:1.3-php8.4-frankenphp
 ghcr.io/jonaaix/laravel-aio:1.3-php8.4-roadrunner
 ghcr.io/jonaaix/laravel-aio:1.3-php8.4-openswoole
 ```
-
-#### PHP-agnostic
-
-```
-ghcr.io/jonaaix/laravel-aio:1.3-ai-agent
-```
-
-The `ai-agent` variant — a PHP-free runtime with the Claude Code CLI, Codex CLI, opencode,
-claude-threads, Playwright MCP and a Python stack for non-coding agents you program with
-a mounted `AI_PERSONA.md` and point at your own data sources (MCP). See [`ai-agent`](https://jonaaix.github.io/laravel-aio-docker/variants/ai-agent).
 
 ## Documentation
 

@@ -1,5 +1,4 @@
-# Claude / AI-agent config initialization.
-# Runs for the fpm-claude (coding) and ai-agent (lightweight AI-agent) variants.
+# Claude config initialization for the fpm-claude variants.
 # Seeds ~/.claude from the image-baked defaults in /opt/claude-defaults on every boot,
 # composes the prompt from shared + variant-specific fragments, and layers a
 # user-supplied persona on top.
@@ -30,7 +29,7 @@ _claude_append() {
 # makes isProfileLocked return false. Glob ms-playwright* to cover both cache dir names and
 # any future rename. Only meaningful for the browser-capable variants.
 cleanup_playwright_locks() {
-   case "$IMAGE_VARIANT" in fpm-claude|ai-agent) ;; *) return 0 ;; esac
+   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
    local base removed=0
    for base in "${HOME:-/home/laravel}"/.cache/ms-playwright*; do
       [ -d "$base" ] || continue
@@ -47,7 +46,7 @@ cleanup_playwright_locks() {
 # claude) always finds a live server. Supervisor starts the MCP by priority but doesn't
 # wait for readiness — this bridges that gap. 45s covers cold Chromium launch.
 wait_for_playwright_mcp() {
-   case "$IMAGE_VARIANT" in fpm-claude|ai-agent) ;; *) return 0 ;; esac
+   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
    local host=127.0.0.1 port=9223 timeout=45
    log_wait "Waiting for Playwright MCP on ${host}:${port}..."
    while [ $timeout -gt 0 ]; do
@@ -64,10 +63,7 @@ wait_for_playwright_mcp() {
 }
 
 claude_init() {
-   case "$IMAGE_VARIANT" in
-      fpm-claude|ai-agent) ;;
-      *) return 0 ;;
-   esac
+   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
 
    mkdir -p /home/laravel/.claude
    # settings.json is user-owned: seed it once from the defaults, afterwards only
@@ -82,9 +78,7 @@ claude_init() {
 
    if _ai_threads_enabled; then
       _claude_append CLAUDE.threads.md
-      # The AI git workflow (dev_ai branch model, patch handoff) only applies to the
-      # coding variant — ai-agents don't code.
-      [ "$IMAGE_VARIANT" = "fpm-claude" ] && _claude_append CLAUDE.threads.coding.md
+      _claude_append CLAUDE.threads.coding.md
    fi
 
    _ai_nontech_enabled && _claude_append CLAUDE.nontech.md
