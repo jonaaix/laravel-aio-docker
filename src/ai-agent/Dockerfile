@@ -110,6 +110,10 @@ RUN python3 -m venv "$VIRTUAL_ENV" \
 
 RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsS -o /tmp/installer.sh https://starship.rs/install.sh && sh /tmp/installer.sh -y -b /usr/local/bin && rm /tmp/installer.sh
 
+# Bun lives outside the persisted home so every container gets the image's version.
+RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://bun.sh/install && BUN_INSTALL=/opt/bun bash /tmp/installer.sh && rm /tmp/installer.sh \
+ && ln -s /opt/bun/bin/bun /usr/local/bin/bun
+
 # Create non-root user with UID 1000 to match host user. The node base image already
 # ships a `node` user/group at UID/GID 1000, so free that slot first.
 RUN userdel -r node 2>/dev/null || true; \

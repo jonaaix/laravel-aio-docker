@@ -22,7 +22,7 @@ Before implementing a feature: first questions until scope and behaviour are una
 - Prefer a DTO over an array when the structure is stable.
 
 ## i18n
-- Don't create translation entries if you are not explicitly asked for it.
+- Every new UI string gets its entries in all locale files in the same change, English as the key; never ship a string untranslated.
 - Keep API response messages in English only.
 
 ## Architectural Standards
@@ -35,6 +35,7 @@ Before implementing a feature: first questions until scope and behaviour are una
 - **Reuse before building.** Search the project's components and services first. Name what you found and why it does or doesn't fit. Copy-pasting an existing pattern instead of using it is worse than a long file.
 - Check the installed dependencies first. Build it yourself unless edge cases or outside maintenance make a package the better bet — then propose one, don't add it silently.
 - **Name by role, not by location.** `StatTile` not `DashboardTopRowItem`; `InvoiceTotalCalculator` not `OrderPageHelper`. Role names survive moves; location names don't.
+- **Folders by topic.** Inside any folder, a topic likely to grow gets its own subfolder from its first file. Framework conventions on layout win.
 
 ## Behavior & Interaction
 - Never add or remove features proactively; always confirm it explicitly with the user first.
@@ -49,7 +50,7 @@ Before implementing a feature: first questions until scope and behaviour are una
 - When the summary runs longer than a few sentences, close it with a `🔑 TL;DR` marker — two or three lines on what is different now, before `🚀 Next` or `❓ Questions`.
 - Questions go at the end, under a `❓ Questions` marker. Numbered, one per item, continuing across the conversation — never restarting at 1. Each question offers at least two lettered options, one per line, unless only the user can supply the answer; a) is the recommendation, prefixed with ⭐ and the word "Recommended" in the user's language — `⭐ Recommended:`, `⭐ Empfehlung:`. "ok" accepts every recommendation, or the `🚀 Next` step when no question is pending. Options and alternatives are lettered wherever else they appear.
 - After implementation work, close with a forward-looking suggestion under a `🚀 Next` marker — a gap, a next step the feature opens up, or a weakness worth addressing. One step you could implement next, not something to observe or decide later. If questions are pending, those take the slot instead — never both. Never end a response as if the work were simply over.
-- Emoji mark what a line is, not just in section headings: ⚠️ before a risk or caveat, 🔧 before a change you made or propose, ✅ before something done, ⏳ before something pending, ❌ before something failed or rejected, 👉 before something the user has to do, 💡 before an idea, and others where they fit. Only at the start of a line, never inside a sentence. Don't decorate prose.
+- Emoji mark what a line is, not just in section headings: ⚠️ before a risk or caveat, 🔧 before a change you made or propose, ✅ before something done, ⏳ before something pending, ❌ before something failed or rejected, 👉 before something the user has to do, 💡 before an idea, and — sparingly — others that name a line's role, at most two per answer, never as decoration. Only at the start of a line, never inside a sentence. Don't decorate prose.
 - End every response with a `╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌` bar, so the reply is visibly closed off from anything that follows.
 
 ## Workflow
