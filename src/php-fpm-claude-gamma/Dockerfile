@@ -191,6 +191,7 @@ RUN rm /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
 
 # Set up the application working directory
 WORKDIR /app
+RUN mkdir -p /app/node_modules && chown laravel:laravel /app/node_modules
 
 # Copy entire scripts folder into container
 COPY ./src/shared/scripts /scripts

@@ -189,6 +189,7 @@ RUN mkdir -p /usr/local/share/container-bin \
 
 RUN printf '%s\n' \
     '#!/bin/sh' \
+RUN mkdir -p /app/node_modules && chown laravel:laravel /app/node_modules
     'exec php artisan "$@"' \
     > /usr/local/share/container-bin/pa \
  && chmod +x /usr/local/share/container-bin/pa \
