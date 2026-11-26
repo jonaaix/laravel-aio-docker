@@ -58,6 +58,24 @@ RUN install -d /usr/share/postgresql-common/pgdg \
  && apt-get install -y --no-install-recommends postgresql-client-18 \
  && rm -rf /var/lib/apt/lists/*
 
+# MySQL Shell from Oracle's generic tarball: their trixie APT repo ships amd64 only
+ARG MYSQL_SHELL_VERSION=9.7.0
+RUN case "${TARGETARCH}" in amd64) arch=x86-64bit ;; arm64) arch=arm-64bit ;; *) echo "unsupported arch ${TARGETARCH}" && exit 1 ;; esac \
+ && curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL \
+      -o /tmp/mysql-shell.tar.gz \
+      "https://cdn.mysql.com/Downloads/MySQL-Shell/mysql-shell-${MYSQL_SHELL_VERSION}-linux-glibc2.28-${arch}.tar.gz" \
+ && mkdir -p /opt/mysql-shell \
+ && tar -xzf /tmp/mysql-shell.tar.gz -C /opt/mysql-shell --strip-components=1 \
+ && rm /tmp/mysql-shell.tar.gz \
+ && ln -s /opt/mysql-shell/bin/mysqlsh /usr/local/bin/mysqlsh
+
+# mysqlsh forces LC_ALL=en_US.UTF-8 on startup and warns when that locale is missing
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends locales \
+ && sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen \
+ && locale-gen \
+ && rm -rf /var/lib/apt/lists/*
+
 # Node.js via NodeSource (Debian's apt nodejs is outdated)
 RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://deb.nodesource.com/setup_22.x && bash /tmp/installer.sh && rm /tmp/installer.sh \
  && apt-get install -y --no-install-recommends nodejs \
@@ -171,6 +189,7 @@ RUN rm /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
 
 # Set up the application working directory
 WORKDIR /app
+RUN mkdir -p /app/node_modules && chown laravel:laravel /app/node_modules
 
 # Copy entire scripts folder into container
 COPY ./src/shared/scripts /scripts
