@@ -17,6 +17,7 @@ RUN apt-get update \
       bash \
       curl \
       git \
+      openssh-client \
       zip \
       unzip \
       imagemagick \
