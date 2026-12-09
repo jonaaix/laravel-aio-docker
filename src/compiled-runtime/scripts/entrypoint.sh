@@ -30,7 +30,7 @@ supervisor_add_schedule_if_enabled
 start_supervisor
 
 log_phase "🚀  Ready"
-log_ok "LARAVEL GO READY"
+log_ok "LARAVEL ${IMAGE_VARIANT^^} READY"
 
 run_after_boot_hooks
 

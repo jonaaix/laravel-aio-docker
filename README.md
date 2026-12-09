@@ -126,6 +126,14 @@ ghcr.io/jonaaix/laravel-aio:1.3-go
 
 Runtime image for a compiled Laravel for Go binary at `/app/app`: web server, optional queue worker and scheduler under one entrypoint. See [variants/go](https://jonaaix.github.io/laravel-aio-docker/variants/go).
 
+#### Laravel for Rust
+
+```
+ghcr.io/jonaaix/laravel-aio:1.3-rust
+```
+
+Runtime image for a compiled Laravel for Rust binary at `/app/app`: web server, optional queue worker and scheduler under one entrypoint. See [variants/rust](https://jonaaix.github.io/laravel-aio-docker/variants/rust).
+
 ## Documentation
 
 📖 **[jonaaix.github.io/laravel-aio-docker](https://jonaaix.github.io/laravel-aio-docker/)**
