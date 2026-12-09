@@ -1,9 +1,9 @@
-# fpm-claude-gamma: image variant with the agent chat
+# fpm-orbit: image variant with the agent chat
 
 ## Goal
 
-A new image variant `fpm-claude-gamma` runs the agent chat beside the Laravel app in the same container, so the
-integration guide (`src/php-fpm-claude-gamma/claude-defaults/skills/agent-chat-integration`) works without manual steps:
+A new image variant `fpm-orbit` runs the agent chat beside the Laravel app in the same container, so the
+integration guide (`src/php-fpm-orbit/claude-defaults/skills/agent-chat-integration`) works without manual steps:
 the app calls the chat at `http://localhost:3000`, reads its key from `/home/laravel/.config/agent-chat/chat-key`,
 and the browser reaches it at a public address. `fpm-claude` and `fpm-claude-beta` stay untouched, so updating
 existing instances never changes them. Finished when a gamma container serves the chat, signs a Laravel user in
@@ -12,7 +12,7 @@ through the guide's route and shows the panel on a page.
 ## Milestones
 
 - [x] Scope confirmed (public address, on/off)
-- [x] Build: own `src/php-fpm-claude-gamma/Dockerfile`, a copy of the beta build without claude-threads, plus the
+- [x] Build: own `src/php-fpm-orbit/Dockerfile`, a copy of the beta build without claude-threads, plus the
       chat built with bun into `/opt`, never `/home/laravel`; registered in `build-image.sh`, `build-push-all.sh` and
       the CI workflow
 - [x] Runtime: supervisor program for the chat (`NUXT_WORKING_DIR=/app`, data in `/home/laravel/.config/agent-chat`),
@@ -40,6 +40,9 @@ through the guide's route and shows the panel on a page.
   chat updates itself there. A container needs `ORBIT_RELEASE_KEY` (or the file `release-key` in that folder) before
   the chat can start (370a). Rules live in the chat repo's Feature Book chapter `ai-chat-instance-updates`.
 
+- Named `fpm-orbit` since 2026-12-09, formerly `fpm-claude-gamma` (user); "gamma" in this file means that variant.
+  The planning file keeps its original name. `IMAGE_VARIANT` stays `fpm-claude`, so the shared fpm-claude features
+  still apply.
 - The chat goes into its own variant, not into `fpm-claude-beta`: an update of beta must not change running beta
   instances (user).
 - Gamma is a copy of beta with its own Dockerfile, not built on beta or switched by a build arg, so changes to gamma
@@ -48,7 +51,7 @@ through the guide's route and shows the panel on a page.
 - Opt-in like everything the image defines: the chat runs only with `ENABLE_AGENT_CHAT=true` (user, 259b).
 - Not in the public docs or CHANGELOG, like `fpm-claude-beta`: a test variant.
 - Gamma has no claude-threads (user, 289a): the chat replaces the bridge there. `ENABLE_CLAUDE_THREADS` is ignored
-  when `IMAGE_GAMMA=1` (`claude.sh`), so the toggle cannot start a worker for a missing binary. Beta keeps the fork.
+  when `IMAGE_ORBIT=1` (`claude.sh`), so the toggle cannot start a worker for a missing binary. Beta keeps the fork.
 - The chat guide moved from `php-fpm-claude` to gamma's defaults, so `fpm-claude` and beta no longer ship a guide for
   a chat they do not have.
 

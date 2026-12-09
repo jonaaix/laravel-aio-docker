@@ -72,9 +72,9 @@ supervisor_add_claude_threads_if_enabled() {
    _supervisor_append "claude-threads.conf"
 }
 
-# Agent chat — only in fpm-claude-gamma (IMAGE_GAMMA=1), opt-in via ENABLE_AGENT_CHAT.
+# Agent chat — only in fpm-orbit (IMAGE_ORBIT=1), opt-in via ENABLE_AGENT_CHAT.
 supervisor_add_agent_chat_if_enabled() {
-   [ "$IMAGE_GAMMA" = "1" ] || return 0
+   [ "$IMAGE_ORBIT" = "1" ] || return 0
    [ "$ENABLE_AGENT_CHAT" = "true" ] || return 0
    log_step "Adding agent chat..."
    _supervisor_append "agent-chat.conf"

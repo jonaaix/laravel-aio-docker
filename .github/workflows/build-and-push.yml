@@ -27,8 +27,8 @@ on:
                 description: 'Build FPM Claude Beta'
                 type: boolean
                 default: true
-            build_fpm_claude_gamma:
-                description: 'Build FPM Claude Gamma'
+            build_fpm_orbit:
+                description: 'Build FPM Orbit'
                 type: boolean
                 default: true
             build_frankenphp:
@@ -105,8 +105,8 @@ jobs:
                       variants+=("fpm-claude-beta")
                   fi
 
-                  if [[ "${{ inputs.build_fpm_claude_gamma }}" == "true" ]]; then
-                      variants+=("fpm-claude-gamma")
+                  if [[ "${{ inputs.build_fpm_orbit }}" == "true" ]]; then
+                      variants+=("fpm-orbit")
                   fi
 
                   if [ ${#php_versions[@]} -gt 0 ] && [ ${#variants[@]} -gt 0 ]; then
