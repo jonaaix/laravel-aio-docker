@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 1.3.9
+- Add the `go` variant (`ghcr.io/jonaaix/laravel-aio:1.3-go`) for Laravel for Go applications. A small Alpine runtime image (Bash, Supervisor, curl, sqlite3) that runs the application's compiled binary from `/app/app`; the Go toolchain stays in the application's own build stage. One entrypoint with the `LARAVEL GO AIO` banner checks `APP_KEY`, optionally runs migrations and seeders (`PROD_RUN_MIGRATE`, `PROD_RUN_DBSEED`), and starts the web server plus the queue worker (`ENABLE_QUEUE_WORKER`) and scheduler (`ENABLE_SCHEDULE_WORKER`) under Supervisor, so a separate queue container is no longer needed. `HTTP_PORT`, the custom before/after boot scripts and the graceful shutdown work as in the PHP variants. The build workflow publishes it via `build_go`; build it locally with `./build-image.sh go`.
+
 ## Version 1.3.8
 - **Remove the `ai-agent` variant.** The PHP-free agent runtime is no longer built; the published `1.3-ai-agent` tag stays in the registry but gets no further updates. Use `fpm-claude` for AI-assisted work.
 - Ship Bun in all variants (`fpm`, `fpm-claude`, `frankenphp`, `openswoole`, `roadrunner`), installed under `/opt/bun` and linked to `/usr/local/bin/bun`. Boot installs and builds frontend assets with Bun when the project has a `bun.lock` / `bun.lockb`, with npm otherwise; `JS_PACKAGE_MANAGER=npm|bun` overrides the detection. `DEV_NPM_RUN_DEV` follows the same choice and starts Vite through Bun or npm.

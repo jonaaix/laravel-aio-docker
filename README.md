@@ -118,6 +118,14 @@ ghcr.io/jonaaix/laravel-aio:1.3-php8.4-roadrunner
 ghcr.io/jonaaix/laravel-aio:1.3-php8.4-openswoole
 ```
 
+#### Laravel for Go
+
+```
+ghcr.io/jonaaix/laravel-aio:1.3-go
+```
+
+Runtime image for a compiled Laravel for Go binary at `/app/app`: web server, optional queue worker and scheduler under one entrypoint. See [variants/go](https://jonaaix.github.io/laravel-aio-docker/variants/go).
+
 ## Documentation
 
 📖 **[jonaaix.github.io/laravel-aio-docker](https://jonaaix.github.io/laravel-aio-docker/)**

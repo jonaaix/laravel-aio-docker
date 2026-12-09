@@ -43,6 +43,10 @@ on:
                 description: 'Build OpenSwoole'
                 type: boolean
                 default: true
+            build_go:
+                description: 'Build Go (PHP-independent)'
+                type: boolean
+                default: true
 
 permissions:
     packages: write
@@ -55,6 +59,7 @@ jobs:
         outputs:
             php_versions: ${{ steps.set-matrix.outputs.php_versions }}
             variants: ${{ steps.set-matrix.outputs.variants }}
+            build_php: ${{ steps.set-matrix.outputs.build_php }}
         steps:
             - name: Set matrix values
               id: set-matrix
@@ -68,11 +73,6 @@ jobs:
 
                   if [[ "${{ inputs.build_php85 }}" == "true" ]]; then
                       php_versions+=("8.5")
-                  fi
-
-                  if [ ${#php_versions[@]} -eq 0 ]; then
-                      echo "❌ Error: No PHP versions selected."
-                      exit 1
                   fi
 
                   PHP_JSON=$(printf '%s\n' "${php_versions[@]}" | jq -R . | jq -s -c .)
@@ -109,12 +109,16 @@ jobs:
                       variants+=("fpm-claude-gamma")
                   fi
 
-                  # Convert bash array to JSON using jq for safety
-                  if [ ${#variants[@]} -eq 0 ]; then
-                      echo "❌ Error: No variants selected."
+                  if [ ${#php_versions[@]} -gt 0 ] && [ ${#variants[@]} -gt 0 ]; then
+                      echo "build_php=true" >> $GITHUB_OUTPUT
+                  elif [[ "${{ inputs.build_go }}" == "true" ]]; then
+                      echo "build_php=false" >> $GITHUB_OUTPUT
+                  else
+                      echo "❌ Error: Select at least one PHP version and one variant, or Go."
                       exit 1
                   fi
 
+                  # Convert bash array to JSON using jq for safety
                   JSON_OUTPUT=$(printf '%s\n' "${variants[@]}" | jq -R . | jq -s -c .)
                   echo "variants=${JSON_OUTPUT}" >> $GITHUB_OUTPUT
 
@@ -122,6 +126,7 @@ jobs:
         name: Build Multi-Arch Images
         runs-on: ubuntu-latest
         needs: setup
+        if: needs.setup.outputs.build_php == 'true'
         strategy:
             fail-fast: false
             matrix:
@@ -173,3 +178,49 @@ jobs:
                   # Add explicit scope to isolate caches per variant
                   cache-from: type=gha,scope=php${{ matrix.php_version }}-${{ matrix.variant }}
                   cache-to: type=gha,mode=max,scope=php${{ matrix.php_version }}-${{ matrix.variant }}
+
+    build-and-push-go:
+        name: Build Multi-Arch Go Image
+        runs-on: ubuntu-latest
+        needs: setup
+        if: inputs.build_go
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+
+            - name: Set up QEMU
+              uses: docker/setup-qemu-action@v4
+              with:
+                  platforms: linux/amd64,linux/arm64
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v4
+
+            - name: Log in to GitHub Container Registry
+              uses: docker/login-action@v4
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Extract metadata (tags, labels) for Docker
+              id: meta
+              uses: docker/metadata-action@v6
+              with:
+                  images: ghcr.io/jonaaix/laravel-aio
+                  tags: |
+                      type=raw,value=${{ inputs.version_tag }}-go
+
+            - name: Build and push multi-arch image
+              uses: docker/build-push-action@v7
+              with:
+                  context: .
+                  file: ./src/go/Dockerfile
+                  platforms: linux/amd64,linux/arm64
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  push: true
+                  provenance: false
+                  sbom: false
+                  cache-from: type=gha,scope=go
+                  cache-to: type=gha,mode=max,scope=go
