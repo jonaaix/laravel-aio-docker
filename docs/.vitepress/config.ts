@@ -40,6 +40,7 @@ export default defineConfig({
           { text: 'frankenphp (Octane)', link: '/variants/frankenphp' },
           { text: 'roadrunner (Octane)', link: '/variants/roadrunner' },
           { text: 'openswoole (Octane)', link: '/variants/openswoole' },
+          { text: 'go (Laravel for Go)', link: '/variants/go' },
         ],
       },
       {

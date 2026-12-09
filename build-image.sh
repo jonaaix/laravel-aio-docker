@@ -1,7 +1,9 @@
 #!/bin/bash
 
 # Usage: ./build-image.sh <phpVersion> <imageType> [--push] [--platform=<platform>]
+#        ./build-image.sh go [--push] [--platform=<platform>]
 # Example: ./build-image.sh 8.4 fpm
+# Example: ./build-image.sh go
 # Example: ./build-image.sh 8.3 openswoole --push
 # Example: ./build-image.sh 8.4 openswoole --platform=linux/arm64
 # Example: ./build-image.sh 8.4 fpm --push --platform=linux/amd64
@@ -11,17 +13,22 @@ imageVersion=1.3
 set -e
 
 # Validate required arguments
-if [ $# -lt 2 ]; then
+if [ "$1" = "go" ]; then
+  phpVersion=""
+  imageType="go"
+  shift 1
+elif [ $# -lt 2 ]; then
   echo "❌ Error: Missing required arguments"
   echo "Usage: $0 <phpVersion> <imageType> [--push] [--platform=<platform>]"
+  echo "       $0 go [--push] [--platform=<platform>]"
   echo "Example: $0 8.4 fpm"
   echo "Example: $0 8.4 fpm --push --platform=linux/arm64"
   exit 1
+else
+  phpVersion="$1"
+  imageType="$2"
+  shift 2
 fi
-
-phpVersion="$1"
-imageType="$2"
-shift 2
 
 # Parse optional flags
 push=""
@@ -44,6 +51,10 @@ done
 
 imageTag="ghcr.io/jonaaix/laravel-aio:${imageVersion}-php${phpVersion}-${imageType}"
 dockerfilePath="./src/php-${imageType}/Dockerfile"
+if [ "$imageType" = "go" ]; then
+  imageTag="ghcr.io/jonaaix/laravel-aio:${imageVersion}-go"
+  dockerfilePath="./src/go/Dockerfile"
+fi
 
 # fpm-claude-beta is the fpm-claude image built with claude-threads from the feature
 # branch instead of npm. Same Dockerfile, toggled by the CLAUDE_THREADS_BETA build arg.
