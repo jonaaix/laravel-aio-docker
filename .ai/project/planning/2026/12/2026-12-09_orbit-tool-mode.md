@@ -40,6 +40,7 @@ the same app in `fpm` shows no trace of Orbit.
   A multi-use invite was rejected: whoever finds it becomes that person unnoticed.
 - The URL is checked against a plain http(s) pattern before it goes into the nginx config.
 - Orbit's own repo is not changed from here; its part is handed over.
+- No push of `main` until Orbit's sign-in part is done (user, 2026-12-09): the image must not ship tool mode without a way to let others in.
 
 ## Open
 
