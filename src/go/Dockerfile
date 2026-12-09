@@ -26,8 +26,10 @@ COPY src/shared/starship.toml /home/laravel/.config/starship.toml
 RUN chown -R laravel:laravel /home/laravel/.bashrc /home/laravel/.config
 
 COPY src/shared/scripts/entrypoint-partials/log.sh /scripts/entrypoint-partials/log.sh
-COPY src/go/scripts/ /scripts/
+COPY src/compiled-runtime/scripts/ /scripts/
+COPY src/go/banner.txt /scripts/banner.txt
 COPY src/shared/supervisor/supervisor-header.conf /etc/supervisor/conf.d/supervisor-header.conf
+COPY src/compiled-runtime/supervisor/ /etc/supervisor/conf.d/
 COPY src/go/supervisor/ /etc/supervisor/conf.d/
 
 RUN chmod +x /scripts/entrypoint.sh \
