@@ -48,6 +48,10 @@ On `SIGTERM` Supervisor stops every process with `SIGTERM`; the Rust server stop
 
 The application only answers requests for the host in `APP_URL` and its subdomains. Set it to the address the container is reached at.
 
+## Healthcheck
+
+The image reports its health to Docker: every 30 s it calls `/up` on the web server. Any answer below 500 counts as healthy, so apps without an `/up` route are covered too; no answer or a 5xx three times in a row marks the container unhealthy. The first 60 s after start do not count, which leaves time for migrations. Other containers can wait for it with `depends_on: { app: { condition: service_healthy } }`.
+
 ## Configuration
 
 | Variable | Default | Description |
