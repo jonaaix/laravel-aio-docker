@@ -26,18 +26,18 @@ BANNER
 BANNER
       variant_label="${IMAGE_VARIANT} BETA"
    fi
-   # Gamma build (fpm-claude-gamma) — the agent chat variant.
-   if [ "$IMAGE_GAMMA" = "1" ]; then
+   # Orbit build (fpm-orbit) — the agent chat variant.
+   if [ "$IMAGE_ORBIT" = "1" ]; then
       cat <<'BANNER'
- ██████╗  █████╗ ███╗   ███╗███╗   ███╗ █████╗
-██╔════╝ ██╔══██╗████╗ ████║████╗ ████║██╔══██╗
-██║  ███╗███████║██╔████╔██║██╔████╔██║███████║
-██║   ██║██╔══██║██║╚██╔╝██║██║╚██╔╝██║██╔══██║
-╚██████╔╝██║  ██║██║ ╚═╝ ██║██║ ╚═╝ ██║██║  ██║
- ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝
+ ██████╗ ██████╗ ██████╗ ██╗████████╗
+██╔═══██╗██╔══██╗██╔══██╗██║╚══██╔══╝
+██║   ██║██████╔╝██████╔╝██║   ██║
+██║   ██║██╔══██╗██╔══██╗██║   ██║
+╚██████╔╝██║  ██║██████╔╝██║   ██║
+ ╚═════╝ ╚═╝  ╚═╝╚═════╝ ╚═╝   ╚═╝
 
 BANNER
-      variant_label="${IMAGE_VARIANT} GAMMA"
+      variant_label="fpm-orbit"
    fi
 
    log_info "User: $(whoami), UID: $(id -u)"

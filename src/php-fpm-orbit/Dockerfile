@@ -169,7 +169,7 @@ RUN mkdir -p /var/run/nginx /var/lib/nginx/tmp \
 
 # Configure Supervisor. Add your Supervisor configuration files here.
 COPY ./src/shared/supervisor/ /tmp/supervisor/
-COPY ./src/php-fpm-claude-gamma/agent-chat.conf /tmp/supervisor/agent-chat.conf
+COPY ./src/php-fpm-orbit/agent-chat.conf /tmp/supervisor/agent-chat.conf
 RUN mkdir -p /etc/supervisor/conf.d/ && cp -n /tmp/supervisor/* /etc/supervisor/conf.d/ && rm -r /tmp/supervisor/
 
 # Download and install Supercronic
@@ -252,9 +252,9 @@ RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh
  && npm install -g opencode-ai@latest
 
 # The public image carries only the starter; it fetches the encrypted chat into the home directory and keeps it updated.
-COPY --chown=laravel:laravel ./src/php-fpm-claude-gamma/starter/ /opt/agent-chat/
+COPY --chown=laravel:laravel ./src/php-fpm-orbit/starter/ /opt/agent-chat/
 
-ENV IMAGE_GAMMA=1
+ENV IMAGE_ORBIT=1
 
 RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://claude.ai/install.sh && bash /tmp/installer.sh && rm /tmp/installer.sh
 
@@ -278,7 +278,7 @@ RUN claude mcp add --transport http --scope user playwright http://localhost:922
 # Shared prompt fragments (chat bridge, non-tech mode) are composed in by the entrypoint.
 COPY --chown=laravel:laravel ./src/shared/claude-defaults/ /opt/claude-defaults/
 COPY --chown=laravel:laravel ./src/php-fpm-claude/claude-defaults/ /opt/claude-defaults/
-COPY --chown=laravel:laravel ./src/php-fpm-claude-gamma/claude-defaults/ /opt/claude-defaults/
+COPY --chown=laravel:laravel ./src/php-fpm-orbit/claude-defaults/ /opt/claude-defaults/
 RUN cp /opt/claude-defaults/settings.json /home/laravel/.claude/settings.json \
  && cp /opt/claude-defaults/CLAUDE.md /home/laravel/.claude/CLAUDE.md \
  && cp /home/laravel/.claude.json /opt/claude-defaults/.claude.json
