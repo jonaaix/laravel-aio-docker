@@ -93,6 +93,13 @@ supervisor_add_vite_dev_if_enabled() {
    fi
 }
 
+supervisor_add_vite_build_watch_if_enabled() {
+   [ "$SKIP_LARAVEL_BOOT" != "true" ] || return 0
+   [ "$ENABLE_VITE_BUILD_WATCH" = "true" ] || return 0
+   log_step "Adding Vite build watcher..."
+   _supervisor_append "vite-build-watch.conf"
+}
+
 # Validates OCTANE_SERVER env / config consistency, then appends octane worker config.
 # Self-gates on PHP_RUNTIME_CONFIG != "fpm" and SKIP_LARAVEL_BOOT.
 supervisor_add_octane_if_enabled() {
