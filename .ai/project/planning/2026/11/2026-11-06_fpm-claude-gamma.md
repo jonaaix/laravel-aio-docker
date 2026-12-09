@@ -16,7 +16,7 @@ through the guide's route and shows the panel on a page.
       chat built with bun into `/opt`, never `/home/laravel`; registered in `build-image.sh`, `build-push-all.sh` and
       the CI workflow
 - [x] Runtime: supervisor program for the chat (`NUXT_WORKING_DIR=/app`, data in `/home/laravel/.config/agent-chat`),
-      port 3000, started only with `ENABLE_AGENT_CHAT=true`, entrypoint banner marks GAMMA
+      port 3000, started only with `ENABLE_AGENT_CHAT=true`, entrypoint banner marks ORBIT
 - [x] Check: container starts, chat creates its key (600, readable by PHP), links only with that key, browser
       sign-in works, chat stays off without `ENABLE_AGENT_CHAT`
 - [ ] Check with a real Laravel app: guide's route signs in, panel shows
@@ -33,13 +33,12 @@ through the guide's route and shows the panel on a page.
 
 ## Decisions
 
-- The chat lives in its own repo, `~/repos/orbit-agent-chat` (user). `build-image.sh` hands its committed state
-  (`git archive HEAD`, path overridable with `AGENT_CHAT_REPO`) to the build as the named context `orbit-agent-chat`.
+- The chat lives in its own repo, `~/repos/orbit-agent-chat` (user). The image build needs nothing from it: every
+  file the Dockerfile copies is in this repo, so `build-image.sh` and the CI workflow build it like any other variant.
 - The public image carries only the chat's starter (`/opt/agent-chat/starter.mjs`), never the chat (user, 369a): the
   starter fetches the encrypted release from `jonaaix/orbit` into `/home/laravel/.config/agent-chat/releases` and the
   chat updates itself there. A container needs `ORBIT_RELEASE_KEY` (or the file `release-key` in that folder) before
   the chat can start (370a). Rules live in the chat repo's Feature Book chapter `ai-chat-instance-updates`.
-
 - Named `fpm-orbit` since 2026-12-09, formerly `fpm-claude-gamma` (user); "gamma" in this file means that variant.
   The planning file keeps its original name. `IMAGE_VARIANT` stays `fpm-claude`, so the shared fpm-claude features
   still apply.
@@ -57,5 +56,4 @@ through the guide's route and shows the panel on a page.
 
 ## Open
 
-- The CI workflow cannot build gamma until the chat's repo is on GitHub: it still expects the chat in this
-  repo. Then the workflow has to check it out as the `orbit-agent-chat` build context.
+- Nothing.
