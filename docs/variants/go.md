@@ -6,7 +6,7 @@ Runtime image for **[Laravel for Go](https://laravel.com/go/docs)** applications
 
 | Tag | Contents |
 | :--- | :--- |
-| `ghcr.io/jonaaix/laravel-aio:1.3-go` | Alpine, Bash, Supervisor, curl, sqlite3, tzdata |
+| `ghcr.io/jonaaix/laravel-aio:1.3-go` | Alpine, Bash, Supervisor, curl, tzdata, git, zip, nano, tree, jq, envsubst, Starship prompt, MySQL/MariaDB, PostgreSQL 18 and SQLite clients |
 
 ## Dockerfile
 

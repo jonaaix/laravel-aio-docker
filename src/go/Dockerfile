@@ -8,8 +8,22 @@ RUN apk add --no-cache \
     curl \
     ca-certificates \
     tzdata \
-    sqlite \
-    supervisor
+    supervisor \
+    git \
+    zip \
+    nano \
+    tree \
+    jq \
+    gettext-envsubst \
+    starship \
+    mysql-client \
+    postgresql18-client \
+    sqlite
+
+RUN mkdir -p /home/laravel/.config \
+ && printf '%s\n' 'eval "$(starship init bash)"' > /home/laravel/.bashrc
+COPY src/shared/starship.toml /home/laravel/.config/starship.toml
+RUN chown -R laravel:laravel /home/laravel/.bashrc /home/laravel/.config
 
 COPY src/shared/scripts/entrypoint-partials/log.sh /scripts/entrypoint-partials/log.sh
 COPY src/go/scripts/ /scripts/
