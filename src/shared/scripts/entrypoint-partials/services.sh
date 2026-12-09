@@ -31,6 +31,26 @@ render_nginx_conf() {
    log_ok "Nginx listening on port ${port}"
 }
 
+render_agent_chat_overlay() {
+   [ "$IMAGE_ORBIT" = "1" ] || return 0
+   local snippet="/etc/nginx/server.d/agent-chat-overlay.conf"
+   rm -f "$snippet"
+   [ "$ENABLE_AGENT_CHAT" = "true" ] || return 0
+
+   local url="${AGENT_CHAT_URL%/}"
+   if [ -z "$url" ]; then
+      log_skip "AGENT_CHAT_URL not set — chat panel not added to the app's pages"
+      return 0
+   fi
+   if [[ ! "$url" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]]; then
+      log_error "AGENT_CHAT_URL must be a plain http(s) address (got '${AGENT_CHAT_URL}') — chat panel not added"
+      return 0
+   fi
+
+   printf "sub_filter '</body>' '<script src=\"%s/overlay.js\" defer></script></body>';\n" "$url" > "$snippet"
+   log_ok "Chat panel added to the app's pages"
+}
+
 # Start Nginx if not running
 start_nginx() {
    if ! pgrep "nginx" > /dev/null; then

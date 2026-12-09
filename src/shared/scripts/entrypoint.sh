@@ -19,6 +19,7 @@ tune_php_fpm_pool
 
 log_phase "🌐  Web server"
 render_nginx_conf
+render_agent_chat_overlay
 start_nginx
 
 handle_skip_laravel_boot

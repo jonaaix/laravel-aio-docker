@@ -1,19 +1,53 @@
 ---
 name: agent-chat-integration
-description: How the Laravel app connects to the agent chat that runs beside it in this container — requesting a sign-in link for the signed-in user and putting the chat panel into the app's pages. Use when asked to add a chat button, sign people in to the chat, embed or remove the chat panel, or when the chat answers "Unauthorized".
+description: How Orbit, the agent chat beside the Laravel app in this container, reaches people — the chat panel on the app's pages, sign-in links from the container, and, only on explicit request, Orbit built into the app for the app's own users. Use when asked about the chat panel or chat button, signing someone in to the chat, embedding or removing the chat, or when the chat answers "Unauthorized".
 ---
 
 # Agent chat integration
 
-The agent chat runs beside the Laravel app. Nobody can get in without a signed link, and only the chat
-signs these links. The Laravel app is the door: for its signed-in user it asks the chat for a link and
-sends the browser there. Opening the link signs that person in to that browser for good, until the
-chat's key changes.
+Orbit, the agent chat, runs beside the Laravel app in this container. It is the team's tool for working on the
+app, not part of the app: the app knows nothing about it and carries no Orbit code. Never add Orbit config,
+routes, script tags, packages or `.env` entries to the app. They would ship to production, where no Orbit runs.
+
+Only when the user explicitly asks to offer Orbit to the app's own users as a feature of the app, follow
+"Orbit as a feature of the app" below.
+
+## Orbit as the team's tool
 
 The chat runs only when the container is started with `ENABLE_AGENT_CHAT=true`, and the browser reaches it only
-if port 3000 is published in `docker-compose.yml`. The app reaches the chat at `http://localhost:3000` inside this container. The browser reaches
-it at the chat's public address, `AGENT_CHAT_URL` in `.env` — ask the user for it if it is not set. The chat creates
-its key on its first start and keeps it in `/home/laravel/.config/agent-chat/chat-key`; the app reads it from there.
+if port 3000 is published in `docker-compose.yml`. Its public address is `AGENT_CHAT_URL` in the container's
+environment in `docker-compose.yml`, not in the app's `.env` — ask the user for it if it is not set.
+
+### The chat panel
+
+With `AGENT_CHAT_URL` set, the container adds the chat panel to every HTML page of the app by itself: a button at
+the bottom right opens the chat in a panel on the right. Nothing in the app is needed or changed for it.
+
+- The panel works in a browser that is signed in to Orbit; otherwise it shows Orbit's sign-in.
+- A chat admin can switch the panel off in Orbit (Admin → Website widget).
+- If the app sends a `Content-Security-Policy`, the panel is blocked. Tell the user; allowing `AGENT_CHAT_URL` in
+  `script-src` and `frame-src` is a change to the app and needs their go-ahead.
+- The agent is told which page of the app the person sees beside the panel, so "this page" in a message refers to it.
+- Fixed elements of the app (sticky headers, toasts) do not move with the page when the panel opens. That is
+  accepted; do not rework the app's layout for it.
+
+### Signing in
+
+`orbit-link <name>` in the container prints a sign-in link. It works once, for about a minute, and signs in the
+browser that opens it. The first person ever to sign in becomes Orbit's admin. The same name always signs in as the
+same person, so `orbit-link` is also the way back in for someone who lost access.
+
+A sign-in link lets anyone in as that person. Create one only when the user asks for it, for the name they give.
+
+## Orbit as a feature of the app
+
+Only on explicit request. The Laravel app becomes the door: for its signed-in user it asks the chat for a link and
+sends the browser there. Opening the link signs that person in to that browser for good, until the chat's key
+changes.
+
+The app reaches the chat at `http://localhost:3000` inside this container and the browser at `AGENT_CHAT_URL`,
+which the app reads from its own `.env`. The chat creates its key on its first start and keeps it in
+`/home/laravel/.config/agent-chat/chat-key`; the app reads it from there.
 
 ```php
 // config/services.php
@@ -26,7 +60,8 @@ its key on its first start and keeps it in `/home/laravel/.config/agent-chat/cha
 
 The key is a secret. It never reaches the browser and is never committed, logged or shown in a reply.
 
-## Requesting a sign-in link
+
+### Requesting a sign-in link
 
 Server-side only:
 
@@ -73,7 +108,7 @@ Route::get('/agent-chat', function (Request $request) {
 Leave out `avatarUrl` if the app has no profile pictures. Link the route wherever the team wants the way into the
 chat, for example in the user menu.
 
-## Putting the chat panel into the app
+### Putting the chat panel into the app
 
 The chat serves a script that adds a chat button at the bottom right of a page. The button opens the chat in a
 panel on the right and pushes the page aside; on a phone the panel covers the page. The panel comes back after every page load the way it was left:
@@ -103,7 +138,7 @@ check the app already has:
 If it is not clear which area should get the chat, ask the user before adding the tag.
 
 - The script takes care of itself: no build step, no styles, no Vite entry. It does nothing inside an iframe and
-  never loads twice.
+  never loads twice. The app's tag comes before the one the container adds, so its `data-sign-in` takes effect.
 - A chat admin can switch the widget off in the chat's settings (Admin → Website widget); the tag then does nothing and
   the chat still works in its own tab. Leave the tag in place rather than removing it for that.
 - The panel only loads the chat once it is opened. Moving between pages with and without the tag hides the panel

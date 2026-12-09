@@ -161,9 +161,9 @@ COPY ./src/shared/nginx/maintenance /etc/nginx/maintenance
 # spooled bodies readable only by the worker.
 RUN mkdir -p /var/run/nginx /var/lib/nginx/tmp \
       /var/lib/nginx/body /var/lib/nginx/proxy /var/lib/nginx/fastcgi \
-      /var/lib/nginx/scgi /var/lib/nginx/uwsgi \
+      /var/lib/nginx/scgi /var/lib/nginx/uwsgi /etc/nginx/server.d \
  && touch /etc/nginx/conf.d/default.conf \
- && chown -R laravel:laravel /var/lib/nginx /var/run/nginx /var/log/nginx /etc/nginx/conf.d/default.conf \
+ && chown -R laravel:laravel /var/lib/nginx /var/run/nginx /var/log/nginx /etc/nginx/conf.d/default.conf /etc/nginx/server.d \
  && chmod 700 /var/lib/nginx/body /var/lib/nginx/proxy /var/lib/nginx/fastcgi \
       /var/lib/nginx/scgi /var/lib/nginx/uwsgi
 
@@ -224,6 +224,8 @@ RUN printf '%s\n' \
 COPY ./src/shared/container-bin/playwright-guard /usr/local/share/container-bin/playwright-cli
 RUN chmod +x /usr/local/share/container-bin/playwright-cli \
  && ln -sf playwright-cli /usr/local/share/container-bin/playwright
+COPY ./src/php-fpm-orbit/container-bin/orbit-link /usr/local/share/container-bin/orbit-link
+RUN chmod +x /usr/local/share/container-bin/orbit-link
 
 # Prepare environment for Claude
 ENV HOME=/home/laravel

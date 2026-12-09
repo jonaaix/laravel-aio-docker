@@ -13,6 +13,8 @@ server {
 
     index index.php;
 
+    include /etc/nginx/server.d/*.conf;
+
     # Maintenance page for when backend is not ready (502/504 errors)
     error_page 502 504 /maintenance/maintenance.html;
 
