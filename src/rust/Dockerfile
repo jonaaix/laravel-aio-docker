@@ -40,6 +40,7 @@ RUN chown -R laravel:laravel /home/laravel/.bashrc /home/laravel/.config
 
 COPY src/shared/scripts/entrypoint-partials/log.sh /scripts/entrypoint-partials/log.sh
 COPY src/compiled-runtime/scripts/ /scripts/
+COPY src/shared/scripts/healthcheck.sh /scripts/healthcheck.sh
 COPY src/rust/banner.txt /scripts/banner.txt
 COPY src/rust/scheduler.sh /scripts/scheduler.sh
 COPY src/shared/supervisor/supervisor-header.conf /etc/supervisor/conf.d/supervisor-header.conf

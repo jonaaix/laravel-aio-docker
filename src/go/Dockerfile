@@ -27,6 +27,7 @@ RUN chown -R laravel:laravel /home/laravel/.bashrc /home/laravel/.config
 
 COPY src/shared/scripts/entrypoint-partials/log.sh /scripts/entrypoint-partials/log.sh
 COPY src/compiled-runtime/scripts/ /scripts/
+COPY src/shared/scripts/healthcheck.sh /scripts/healthcheck.sh
 COPY src/go/banner.txt /scripts/banner.txt
 COPY src/shared/supervisor/supervisor-header.conf /etc/supervisor/conf.d/supervisor-header.conf
 COPY src/compiled-runtime/supervisor/ /etc/supervisor/conf.d/
