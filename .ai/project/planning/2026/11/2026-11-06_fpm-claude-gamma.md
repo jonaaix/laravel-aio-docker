@@ -19,7 +19,6 @@ through the guide's route and shows the panel on a page.
       port 3000, started only with `ENABLE_AGENT_CHAT=true`, entrypoint banner marks ORBIT
 - [x] Check: container starts, chat creates its key (600, readable by PHP), links only with that key, browser
       sign-in works, chat stays off without `ENABLE_AGENT_CHAT`
-- [ ] Check with a real Laravel app: guide's route signs in, panel shows
 
 ## State
 
@@ -49,6 +48,7 @@ through the guide's route and shows the panel on a page.
 - The chat is reached on its own port 3000, mapped in `docker-compose.yml`; the app's nginx stays untouched (user, 258a).
 - Opt-in like everything the image defines: the chat runs only with `ENABLE_AGENT_CHAT=true` (user, 259b).
 - Not in the public docs, README or CHANGELOG: an internal version (user, 2026-12-09).
+- No separate check with a real Laravel app (user, 2026-12-09); the container check covers the sign-in.
 - Gamma has no claude-threads (user, 289a): the chat replaces the bridge there. `ENABLE_CLAUDE_THREADS` is ignored
   when `IMAGE_ORBIT=1` (`claude.sh`), so the toggle cannot start a worker for a missing binary. Beta keeps the fork.
 - The chat guide moved from `php-fpm-claude` to gamma's defaults, so `fpm-claude` and beta no longer ship a guide for
