@@ -34,10 +34,21 @@ watcher_mb() {
    echo $((total_kb / 1024))
 }
 
+config_stamp() {
+   local files=(vite.config.*)
+   [ -e "${files[0]}" ] || return 0
+   stat -c '%n %Y' "${files[@]}" 2>/dev/null
+}
+
 started=$(date +%s)
+config=$(config_stamp)
 while kill -0 "$watcher" 2>/dev/null; do
-   sleep 60 &
+   sleep 5 &
    wait $!
+   if [ "$(config_stamp)" != "$config" ]; then
+      log_info "Vite config changed, restarting the build watcher"
+      break
+   fi
    if [ $(($(date +%s) - started)) -ge "$MAX_AGE_SECONDS" ]; then
       log_info "Vite build watcher ran for a day, restarting"
       break
