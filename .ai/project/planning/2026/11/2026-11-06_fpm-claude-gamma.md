@@ -49,7 +49,7 @@ through the guide's route and shows the panel on a page.
   never reach beta or `fpm-claude` (user). The shared entrypoint starts the chat only behind a flag gamma sets.
 - The chat is reached on its own port 3000, mapped in `docker-compose.yml`; the app's nginx stays untouched (user, 258a).
 - Opt-in like everything the image defines: the chat runs only with `ENABLE_AGENT_CHAT=true` (user, 259b).
-- Not in the public docs or CHANGELOG, like `fpm-claude-beta`: a test variant.
+- Not in the public docs, README or CHANGELOG: an internal version (user, 2026-12-09).
 - Gamma has no claude-threads (user, 289a): the chat replaces the bridge there. `ENABLE_CLAUDE_THREADS` is ignored
   when `IMAGE_ORBIT=1` (`claude.sh`), so the toggle cannot start a worker for a missing binary. Beta keeps the fork.
 - The chat guide moved from `php-fpm-claude` to gamma's defaults, so `fpm-claude` and beta no longer ship a guide for
