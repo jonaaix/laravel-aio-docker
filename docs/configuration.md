@@ -27,6 +27,18 @@ detects it and skips config rendering — `HTTP_PORT` has **no effect**. Set the
 directly in your config and keep it in sync with your port mapping yourself.
 :::
 
+## Healthcheck
+
+Every PHP variant reports its health to Docker: every 30 s it calls `/up` on `HTTP_PORT`. Any answer below 500
+counts as healthy; no answer or a 5xx three times in a row marks the container unhealthy. The first 5 minutes after
+start do not count, which leaves time for Composer, the asset build and migrations; the container turns healthy as
+soon as the app answers. Other containers can wait for it with
+`depends_on: { app: { condition: service_healthy } }`.
+
+- Maintenance mode answers with 503, so a container that stays down for maintenance turns unhealthy.
+- With `SKIP_LARAVEL_BOOT=true` the container always counts as healthy.
+- With a custom vhost mount, set `HTTP_PORT` to the port your vhost listens on, or the check reaches nothing.
+
 ## Development Features
 
 ::: info Requirement

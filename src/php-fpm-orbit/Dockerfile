@@ -298,4 +298,6 @@ ENV PHP_RUNTIME_CONFIG=fpm
 ENV PHP_IDE_CONFIG="serverName=laravel"
 
 # Define the command to run on container start
+HEALTHCHECK --interval=30s --timeout=5s --start-period=300s --retries=3 CMD ["/scripts/healthcheck.sh"]
+
 ENTRYPOINT ["/scripts/entrypoint.sh"]
