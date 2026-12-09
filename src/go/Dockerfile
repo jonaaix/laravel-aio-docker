@@ -32,7 +32,7 @@ COPY src/shared/supervisor/supervisor-header.conf /etc/supervisor/conf.d/supervi
 COPY src/compiled-runtime/supervisor/ /etc/supervisor/conf.d/
 COPY src/go/supervisor/ /etc/supervisor/conf.d/
 
-RUN chmod +x /scripts/entrypoint.sh \
+RUN chmod +x /scripts/entrypoint.sh /scripts/healthcheck.sh \
  && touch /etc/supervisor/conf.d/laravel-worker-compiled.conf \
  && chown laravel:laravel /etc/supervisor/conf.d/laravel-worker-compiled.conf \
  && mkdir -p /app/storage \
@@ -49,5 +49,7 @@ ENV TERM=xterm-256color
 ENV IMAGE_VARIANT=go
 ENV ENABLE_QUEUE_WORKER=false
 ENV ENABLE_SCHEDULE_WORKER=false
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD ["/scripts/healthcheck.sh"]
 
 ENTRYPOINT ["/scripts/entrypoint.sh"]
