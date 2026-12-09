@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+const { readFileSync } = require('node:fs');
+const { homedir } = require('node:os');
+const { join } = require('node:path');
+
+const CHAT_URL = 'http://localhost:3000';
+const dataDir = process.env.NUXT_DATA_DIR || join(homedir(), '.config', 'agent-chat');
+
+function fail(message) {
+    console.error(message);
+    process.exit(1);
+}
+
+function chatKey() {
+    try {
+        return readFileSync(join(dataDir, 'chat-key'), 'utf8').trim();
+    }
+    catch {
+        return fail('Orbit has no key yet: start the container with ENABLE_AGENT_CHAT=true and wait for Orbit to start.');
+    }
+}
+
+function userRefFor(name) {
+    return `container:${name.toLowerCase()}`;
+}
+
+function publicUrl() {
+    return (process.env.AGENT_CHAT_URL || CHAT_URL).replace(/\/+$/, '');
+}
+
+async function requestLink(name) {
+    let response;
+    try {
+        response = await fetch(`${CHAT_URL}/api/auth/links`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${chatKey()}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ name, userRef: userRefFor(name) }),
+        });
+    }
+    catch {
+        return fail('Orbit is not running: start the container with ENABLE_AGENT_CHAT=true.');
+    }
+    if (response.status === 403) {
+        return fail(`${name} is blocked in Orbit.`);
+    }
+    if (response.status === 409) {
+        return fail(`The name ${name} already belongs to someone else in Orbit.`);
+    }
+    if (!response.ok) {
+        return fail(`Orbit answered ${response.status}.`);
+    }
+    return (await response.json()).path;
+}
+
+async function main() {
+    const name = process.argv.slice(2).join(' ').trim();
+    if (!name) {
+        fail('Usage: orbit-link <name>');
+    }
+    const path = await requestLink(name);
+    console.log(`${publicUrl()}${path}`);
+    console.log('Open it within one minute. It signs in this browser once.');
+    if (!process.env.AGENT_CHAT_URL) {
+        console.log('AGENT_CHAT_URL is not set: replace http://localhost:3000 with the address the browser reaches Orbit at.');
+    }
+}
+
+main();
