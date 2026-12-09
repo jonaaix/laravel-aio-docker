@@ -6,7 +6,6 @@
 /storage/*.key
 /vendor
 /dist
-/src/agent-chat-mobile
 .env
 .env.backup
 .env.production
