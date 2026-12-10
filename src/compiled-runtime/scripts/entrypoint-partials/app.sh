@@ -1,4 +1,15 @@
+dev_mode() {
+   [ "$ENV_DEV" = "true" ] && declare -F prepare_dev_source > /dev/null
+}
+
 verify_app() {
+   if dev_mode; then
+      verify_dev_source
+      return 0
+   fi
+   if [ "$ENV_DEV" = "true" ]; then
+      log_warn "ENV_DEV=true has no effect in the ${IMAGE_VARIANT} image, running /app/app"
+   fi
    if [ ! -x /app/app ]; then
       log_error "No application binary at /app/app"
       exit 1
@@ -11,7 +22,15 @@ ensure_app_key() {
       log_skip "APP_KEY is set"
       return 0
    fi
-   log_error "APP_KEY is empty. Create one with: ./app key:generate --show, then set it in .env"
+   if dev_mode && grep -qE '^APP_KEY=.+' /app/.env 2>/dev/null; then
+      log_skip "APP_KEY is set in .env"
+      return 0
+   fi
+   if dev_mode; then
+      log_error "APP_KEY is empty. Create one with: go run . key:generate --show, then set it in .env"
+   else
+      log_error "APP_KEY is empty. Create one with: ./app key:generate --show, then set it in .env"
+   fi
    exit 1
 }
 
@@ -27,6 +46,10 @@ configure_server() {
 }
 
 run_migrations() {
+   if dev_mode; then
+      log_skip "ENV_DEV=true, no automatic migrations"
+      return 0
+   fi
    if [ "$PROD_RUN_MIGRATE" != "true" ]; then
       log_skip "Automatic migrations disabled (PROD_RUN_MIGRATE != true)"
       return 0
@@ -41,6 +64,10 @@ run_migrations() {
 }
 
 run_seeds() {
+   if dev_mode; then
+      log_skip "ENV_DEV=true, no automatic seeding"
+      return 0
+   fi
    if [ "$PROD_RUN_DBSEED" != "true" ]; then
       log_skip "Automatic seeding disabled (PROD_RUN_DBSEED != true)"
       return 0

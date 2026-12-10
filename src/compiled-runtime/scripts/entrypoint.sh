@@ -5,6 +5,7 @@ PARTIALS_DIR="$(dirname "${BASH_SOURCE[0]}")/entrypoint-partials"
 . "$PARTIALS_DIR/supervisor.sh"
 . "$PARTIALS_DIR/lifecycle.sh"
 . "$PARTIALS_DIR/app.sh"
+[ -f "$PARTIALS_DIR/dev.sh" ] && . "$PARTIALS_DIR/dev.sh"
 
 print_banner
 register_shutdown_handler
@@ -17,6 +18,7 @@ verify_app
 ensure_app_key
 create_storage_paths
 configure_server
+dev_mode && prepare_dev_source
 
 log_phase "🗄️   Database"
 run_migrations
@@ -27,6 +29,7 @@ init_supervisor_config
 supervisor_add_web_server
 supervisor_add_queue_if_enabled
 supervisor_add_schedule_if_enabled
+supervisor_add_vite_dev_if_enabled
 start_supervisor
 
 log_phase "🚀  Ready"
