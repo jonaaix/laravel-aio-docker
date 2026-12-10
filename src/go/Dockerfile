@@ -1,3 +1,10 @@
+ARG GO_VERSION=1.27
+ARG AIR_VERSION=v1.67.4
+
+FROM golang:${GO_VERSION}-alpine AS go-toolchain
+ARG AIR_VERSION
+RUN CGO_ENABLED=0 GOBIN=/out go install github.com/air-verse/air@${AIR_VERSION}
+
 FROM alpine:3
 
 RUN addgroup -g 1000 laravel \
@@ -18,7 +25,12 @@ RUN apk add --no-cache \
     starship \
     mysql-client \
     postgresql18-client \
-    sqlite
+    sqlite \
+    nodejs \
+    npm
+
+COPY --from=go-toolchain /usr/local/go /usr/local/go
+COPY --from=go-toolchain /out/air /usr/local/bin/air
 
 RUN mkdir -p /home/laravel/.config \
  && printf '%s\n' 'eval "$(starship init bash)"' > /home/laravel/.bashrc
@@ -31,6 +43,7 @@ COPY src/shared/scripts/healthcheck.sh /scripts/healthcheck.sh
 COPY src/go/banner.txt /scripts/banner.txt
 COPY src/shared/supervisor/supervisor-header.conf /etc/supervisor/conf.d/supervisor-header.conf
 COPY src/compiled-runtime/supervisor/ /etc/supervisor/conf.d/
+COPY src/go/scripts/ /scripts/
 COPY src/go/supervisor/ /etc/supervisor/conf.d/
 
 RUN chmod +x /scripts/entrypoint.sh /scripts/healthcheck.sh \
@@ -38,6 +51,10 @@ RUN chmod +x /scripts/entrypoint.sh /scripts/healthcheck.sh \
  && chown laravel:laravel /etc/supervisor/conf.d/laravel-worker-compiled.conf \
  && mkdir -p /app/storage \
  && chown -R laravel:laravel /app
+
+# Named volumes for the dev mode take their owner from these paths; missing, they would mount as root.
+RUN mkdir -p /go /app/node_modules \
+ && chown laravel:laravel /go /app/node_modules
 
 WORKDIR /app
 USER laravel
@@ -48,6 +65,10 @@ SHELL ["/bin/bash", "-c"]
 
 ENV TERM=xterm-256color
 ENV IMAGE_VARIANT=go
+ENV GOPATH=/go
+ENV GOCACHE=/go/cache
+ENV CGO_ENABLED=0
+ENV PATH=/usr/local/go/bin:/go/bin:$PATH
 ENV ENABLE_QUEUE_WORKER=false
 ENV ENABLE_SCHEDULE_WORKER=false
 
