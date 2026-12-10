@@ -132,7 +132,7 @@ Runtime image for a compiled Laravel for Go binary at `/app/app`: web server, op
 ghcr.io/jonaaix/laravel-aio:1.3-rust
 ```
 
-Runtime image for a compiled Laravel for Rust binary at `/app/app`: web server, optional queue worker and scheduler under one entrypoint. See [variants/rust](https://jonaaix.github.io/laravel-aio-docker/variants/rust).
+Runtime image for a compiled Laravel for Rust binary at `/app/app`: web server, optional queue worker and scheduler under one entrypoint. With `ENV_DEV=true` the same image runs the mounted source with live reload. See [variants/rust](https://jonaaix.github.io/laravel-aio-docker/variants/rust).
 
 ## Documentation
 
