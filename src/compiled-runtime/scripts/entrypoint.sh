@@ -5,6 +5,7 @@ PARTIALS_DIR="$(dirname "${BASH_SOURCE[0]}")/entrypoint-partials"
 . "$PARTIALS_DIR/supervisor.sh"
 . "$PARTIALS_DIR/lifecycle.sh"
 . "$PARTIALS_DIR/app.sh"
+. "$PARTIALS_DIR/js.sh"
 [ -f "$PARTIALS_DIR/dev.sh" ] && . "$PARTIALS_DIR/dev.sh"
 
 print_banner

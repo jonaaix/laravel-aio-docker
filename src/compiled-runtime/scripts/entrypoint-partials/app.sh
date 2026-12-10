@@ -26,11 +26,9 @@ ensure_app_key() {
       log_skip "APP_KEY is set in .env"
       return 0
    fi
-   if dev_mode; then
-      log_error "APP_KEY is empty. Create one with: go run . key:generate --show, then set it in .env"
-   else
-      log_error "APP_KEY is empty. Create one with: ./app key:generate --show, then set it in .env"
-   fi
+   local app_command="./app"
+   dev_mode && app_command="$DEV_APP_COMMAND"
+   log_error "APP_KEY is empty. Create one with: ${app_command} key:generate --show, then set it in .env"
    exit 1
 }
 
