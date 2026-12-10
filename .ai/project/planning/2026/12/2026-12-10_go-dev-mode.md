@@ -21,6 +21,9 @@
 
 ## Decisions
 
+- One image for local and production (user, 2026-12-10), knowing it grows from 205 MB to 700 MB: Go toolchain
+  291 MB, Node/npm ~70 MB, air 17 MB. A separate `1.3-go-dev` tag was put off, see `ideapool/build.md`.
+
 - Dev mode exists only where the variant ships `entrypoint-partials/dev.sh` (Go). Rust keeps its behaviour; with
   `ENV_DEV=true` it only logs a warning.
 - air is installed into the image at build time instead of `go run …air@…` at runtime, so two processes never
