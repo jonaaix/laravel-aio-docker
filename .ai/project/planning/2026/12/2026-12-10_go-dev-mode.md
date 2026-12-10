@@ -12,11 +12,12 @@
 - [x] Dev mode in `src/compiled-runtime/` gated on the variant's `dev.sh`; Go's `dev.sh` and `*.dev.conf` files
 - [x] Smoke test with the existing image, mounted scripts and stub binaries: dev, prod, no `dev.sh`, missing `go.mod`
 - [x] Docs (`docs/variants/go.md`), README, CHANGELOG
-- [ ] Image built (user builds) and machine-atlas switched over
+- [x] Image built and checked with a real Go project: web, queue, Vite, reload on `.go` and `.env` changes
+- [ ] machine-atlas switched over
 
 ## State
 
-- Code, docs and smoke test done on `feature/go-dev-mode`. Image not rebuilt.
+- Done and merged into `dev`; `1.3-go` built locally (700 MB). machine-atlas not switched yet.
 
 ## Decisions
 

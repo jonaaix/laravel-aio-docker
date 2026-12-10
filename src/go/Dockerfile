@@ -3,7 +3,11 @@ ARG AIR_VERSION=v1.67.4
 
 FROM golang:${GO_VERSION}-alpine AS go-toolchain
 ARG AIR_VERSION
-RUN CGO_ENABLED=0 GOBIN=/out go install github.com/air-verse/air@${AIR_VERSION}
+RUN for attempt in 1 2 3 4 5; do \
+      CGO_ENABLED=0 GOBIN=/out go install github.com/air-verse/air@${AIR_VERSION} && break; \
+      sleep 3; \
+    done \
+ && test -x /out/air
 
 FROM alpine:3
 
