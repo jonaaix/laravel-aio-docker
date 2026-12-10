@@ -83,6 +83,8 @@ Supervisor always runs, but specific workers are optional.
 | `ENABLE_QUEUE_WORKER` | Worker | Starts the standard Laravel Queue Worker. |
 | `ENABLE_HORIZON_WORKER` | Worker | Starts the Laravel Horizon process. |
 | `ENABLE_REVERB_SERVER` | Server | Starts the Laravel Reverb WebSocket server. |
+| `ENABLE_VITE_BUILD_WATCH` | Worker | Rebuilds the frontend assets on every change (`npm run build -- --watch` or `bun run build --watch`, see `JS_PACKAGE_MANAGER`), for servers that serve built assets but should pick up edits without a dev server. Removes a leftover `public/hot` first. Restarted when `vite.config.*` changes (Vite does not reload its config in watch mode), once a day, and when it exceeds `VITE_BUILD_WATCH_MAX_MB`. |
+| `VITE_BUILD_WATCH_MAX_MB` | Worker | Memory limit of the Vite build watcher in MB (default `1024`). Above it the watcher is restarted. |
 | `SKIP_LARAVEL_BOOT` | System | Skips Laravel boot (useful for non-Laravel PHP apps or to keep the container alive without booting Laravel). Laravel-independent workers like supercronic and claude-threads still run. |
 
 ## PHP-FPM Pool Tuning
