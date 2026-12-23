@@ -1,5 +1,7 @@
 ## PHP 8.6 <!-- chat:72bef9fa -->
-- [ ] Retry PHP 8.6 build (fpm, fpm-orbit) once pcov supports 8.6; check memcached, redis, imap, imagick, xdebug after it 📅 2027-01-06
+- [ ] PHP-8.6-Build erneut versuchen 📅 2027-01-06
+  fpm und fpm-orbit, sobald pcov 8.6 unterstützt; danach memcached, redis, imap, imagick und xdebug prüfen.
 
 ## Orbit tool mode <!-- chat:39a44b36 -->
-- [ ] Push main once Orbit has invites, device links and admin re-links (user: blocker for the push)
+- [ ] main pushen
+  Erst wenn Orbit Einladungen, Geräte-Links und Admin-Neuverknüpfung hat; laut Jonas Voraussetzung für den Push.
