@@ -74,11 +74,11 @@ COPY src/shared/starship.toml /home/laravel/.config/starship.toml
 RUN chown -R laravel:laravel /home/laravel/.bashrc /home/laravel/.config
 
 # PHP Extension installer
-ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+ADD https://github.com/mlocati/install-php-extensions/releases/latest/download/install-php-extensions /usr/local/bin/
 
 # Install PHP Extensions (grouped in one layer for optimization)
 RUN chmod +x /usr/local/bin/install-php-extensions && \
-    install-php-extensions @composer \
+    install-php-extensions --install-composer \
     gd bcmath bz2 calendar iconv intl mbstring pcov \
     mysqli pdo_mysql pdo_pgsql soap zip gmp ldap \
     exif memcached redis imap pcntl openssl tokenizer ftp \
@@ -110,7 +110,7 @@ COPY ./src/shared/php.ini /usr/local/etc/php/
 # Yes, different path for xdebug config, disabled by default
 COPY ./src/shared/xdebug.ini /usr/local/etc/php/conf.d/xdebug.ini.disabled
 # Remove xdebug ini file from extension installer
-RUN rm /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+RUN rm /usr/local/etc/php/conf.d/xx-php-ext-xdebug.ini
 
 # Set up the application working directory
 WORKDIR /app
