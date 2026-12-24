@@ -5,3 +5,13 @@
 ## Orbit tool mode <!-- chat:39a44b36 -->
 - [ ] main pushen
   Erst wenn Orbit Einladungen, Geräte-Links und Admin-Neuverknüpfung hat; laut Jonas Voraussetzung für den Push.
+
+## Playwright-MCP startet Chrome im Container nicht <!-- chat:c6544a4e -->
+
+### Orbit
+- [x] Images mit neuer Orbit-Anleitung bauen
+  Erst zusammen mit oder nach dem nächsten Orbit-Server-Release: Ältere Orbit-Versionen fragen die neue Anmelde-Route nicht ab. Auf dev liegen dafür die Anleitung, AGENT_CHAT_SIGN_IN_PATH (dca937c) und der Supervisor-Start (2d0288f, 929f4a4). Vorher pushen und dev in main mergen.
+
+### PHP 8.6
+- [ ] PHP 8.6 erneut testen
+  Sobald es für 8.6 fertige Versionen von xdebug, pcov, imagick, memcached und imap gibt. Alle anderen Erweiterungen inklusive OpenSwoole lassen sich mit PHP 8.6.1 installieren (Test vom 24.12.2026).
