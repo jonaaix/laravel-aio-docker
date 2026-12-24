@@ -137,7 +137,7 @@ ENV PUPPETEER_EXECUTABLE_PATH=/opt/google/chrome/chrome
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 
 # PHP Extension installer
-ADD https://github.com/mlocati/install-php-extensions/releases/download/0.14.1/install-php-extensions /usr/local/bin/
+ADD https://github.com/mlocati/install-php-extensions/releases/latest/download/install-php-extensions /usr/local/bin/
 
 # Install PHP Extensions (grouped in one layer for optimization)
 RUN chmod +x /usr/local/bin/install-php-extensions && \

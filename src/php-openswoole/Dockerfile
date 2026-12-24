@@ -74,7 +74,7 @@ COPY src/shared/starship.toml /home/laravel/.config/starship.toml
 RUN chown -R laravel:laravel /home/laravel/.bashrc /home/laravel/.config
 
 # PHP Extension installer
-ADD https://github.com/mlocati/install-php-extensions/releases/download/0.14.1/install-php-extensions /usr/local/bin/
+ADD https://github.com/mlocati/install-php-extensions/releases/latest/download/install-php-extensions /usr/local/bin/
 
 # Install PHP Extensions (grouped in one layer for optimization)
 # openswoole separately: it needs symbols from sockets, and the default ini name would load it first.
