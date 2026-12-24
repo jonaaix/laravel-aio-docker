@@ -47,7 +47,16 @@ render_agent_chat_overlay() {
       return 0
    fi
 
-   printf "sub_filter '</body>' '<script src=\"%s/overlay.js\" defer></script></body>';\n" "$url" > "$snippet"
+   local door=""
+   if [ -n "$AGENT_CHAT_SIGN_IN_PATH" ]; then
+      if [[ ! "$AGENT_CHAT_SIGN_IN_PATH" =~ ^(/[A-Za-z0-9._~-]+)+$ ]]; then
+         log_error "AGENT_CHAT_SIGN_IN_PATH must be a plain path like /team/orbit (got '${AGENT_CHAT_SIGN_IN_PATH}') — chat panel not added"
+         return 0
+      fi
+      door=" data-door=\"${AGENT_CHAT_SIGN_IN_PATH}\""
+   fi
+
+   printf "sub_filter '</body>' '<script src=\"%s/overlay.js\"%s defer></script></body>';\n" "$url" "$door" > "$snippet"
    log_ok "Chat panel added to the app's pages"
 }
 
