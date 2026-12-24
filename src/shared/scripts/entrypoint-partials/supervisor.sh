@@ -4,7 +4,13 @@
 SUPERVISOR_COMPILED=/etc/supervisor/conf.d/laravel-worker-compiled.conf
 
 init_supervisor_config() {
-   cat /etc/supervisor/conf.d/supervisor-header.conf > "$SUPERVISOR_COMPILED"
+   local default_log_dir="/app/storage/logs/supervisor"
+   local log_dir="$default_log_dir"
+   if ! { mkdir -p "$log_dir" && touch "$log_dir/supervisord.log"; } 2>/dev/null; then
+      log_dir=/tmp
+      log_warn "$default_log_dir is not writable — Supervisor logs to $log_dir"
+   fi
+   sed "s#${default_log_dir}#${log_dir}#" /etc/supervisor/conf.d/supervisor-header.conf > "$SUPERVISOR_COMPILED"
 }
 
 # Internal: append a worker config file to the compiled config.
@@ -137,12 +143,6 @@ supervisor_add_octane_if_enabled() {
 }
 
 start_supervisor() {
-   export SUPERVISOR_LOG_DIR="/app/storage/logs/supervisor"
-   if ! { mkdir -p "$SUPERVISOR_LOG_DIR" && touch "$SUPERVISOR_LOG_DIR/supervisord.log"; } 2>/dev/null; then
-      log_warn "$SUPERVISOR_LOG_DIR is not writable — Supervisor logs to /tmp"
-      SUPERVISOR_LOG_DIR=/tmp
-   fi
-
    supervisord -n -c "$SUPERVISOR_COMPILED" &
    log_ok "Supervisor started"
 }
