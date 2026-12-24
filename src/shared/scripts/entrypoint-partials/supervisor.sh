@@ -137,6 +137,12 @@ supervisor_add_octane_if_enabled() {
 }
 
 start_supervisor() {
+   export SUPERVISOR_LOG_DIR="/app/storage/logs/supervisor"
+   if ! { mkdir -p "$SUPERVISOR_LOG_DIR" && touch "$SUPERVISOR_LOG_DIR/supervisord.log"; } 2>/dev/null; then
+      log_warn "$SUPERVISOR_LOG_DIR is not writable — Supervisor logs to /tmp"
+      SUPERVISOR_LOG_DIR=/tmp
+   fi
+
    supervisord -n -c "$SUPERVISOR_COMPILED" &
    log_ok "Supervisor started"
 }
