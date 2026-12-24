@@ -1,53 +1,57 @@
 ---
 name: agent-chat-integration
-description: How Orbit, the agent chat beside the Laravel app in this container, reaches people — the chat panel on the app's pages, sign-in links from the container, and, only on explicit request, Orbit built into the app for the app's own users. Use when asked about the chat panel or chat button, signing someone in to the chat, embedding or removing the chat, or when the chat answers "Unauthorized".
+description: How Orbit, the agent chat beside the Laravel app in this container, reaches people — the chat panel the container adds to the app's pages, and the two ways to sign in: through the app in an integrated workspace, or by Orbit's own links where the app carries no Orbit code. Use when asked about the chat panel or chat button, signing someone in to the chat, integrating or removing the chat, or when the chat answers "Unauthorized".
 ---
 
 # Agent chat integration
 
-Orbit, the agent chat, runs beside the Laravel app in this container. It is the team's tool for working on the
-app, not part of the app: the app knows nothing about it and carries no Orbit code. Never add Orbit config,
-routes, script tags, packages or `.env` entries to the app. They would ship to production, where no Orbit runs.
+Orbit, the agent chat, runs beside the Laravel app in this container. The container adds the chat panel to the app's
+pages by itself. How people sign in depends on the project, not on the image:
 
-Only when the user explicitly asks to offer Orbit to the app's own users as a feature of the app, follow
-"Orbit as a feature of the app" below.
+- **Integrated workspace:** the app's user is the Orbit user. One route in the app says who is signed in and whether
+  they may use Orbit. That route and `agent_chat` in `config/services.php` belong to the app: never remove them as
+  leftovers.
+- **Standalone:** the app carries no Orbit code. Orbit's own links sign people in.
 
-## Orbit as the team's tool
+Integrate an app only when the user explicitly asks for it. An app whose layout loads `overlay.js` with
+`data-sign-in` is integrated the earlier way; see "Moving an earlier integration".
 
-The chat runs only when the container is started with `ENABLE_AGENT_CHAT=true`, and the browser reaches it only
-if port 3000 is published in `docker-compose.yml`. Its public address is `AGENT_CHAT_URL` in the container's
-environment in `docker-compose.yml`, not in the app's `.env` — ask the user for it if it is not set.
+## Running Orbit
 
-### The chat panel
+In `docker-compose.yml`, for both ways:
 
-With `AGENT_CHAT_URL` set, the container adds the chat panel to every HTML page of the app by itself: a button at
-the bottom right opens the chat in a panel on the right. Nothing in the app is needed or changed for it.
+- `ENABLE_AGENT_CHAT=true` starts the chat, and port 3000 must be published.
+- `AGENT_CHAT_URL` in the container's environment is the chat's public address and makes the container add the panel.
+  Ask the user for it if it is not set. The Laravel app reads the same value through `env()`; it needs no entry in the
+  app's `.env`, and one there is ignored.
+- A changed variable takes effect once the container is recreated.
 
-- The panel works in a browser that is signed in to Orbit; otherwise it shows Orbit's sign-in.
+## The chat panel
+
+A button at the bottom right of every HTML page opens the chat in a panel on the right. In an integrated workspace only
+people the app permits see it. Standalone, everyone who can open the page sees it, and the panel shows Orbit's
+sign-in to whoever is not signed in.
+
 - A chat admin can switch the panel off in Orbit (Admin → Website widget).
-- If the app sends a `Content-Security-Policy`, the panel is blocked. Tell the user; allowing `AGENT_CHAT_URL` in
-  `script-src` and `frame-src` is a change to the app and needs their go-ahead.
+- If the app sends a `Content-Security-Policy`, it must allow `AGENT_CHAT_URL` in `script-src`, `connect-src` and
+  `frame-src`, and `'unsafe-inline'` in `style-src`. Without `connect-src`, signing out of the app leaves the person
+  signed in to Orbit. That is a change to the app and needs the user's go-ahead.
 - The agent is told which page of the app the person sees beside the panel, so "this page" in a message refers to it.
 - Fixed elements of the app (sticky headers, toasts) do not move with the page when the panel opens. That is
   accepted; do not rework the app's layout for it.
+- The button takes the app's colours when `:root` defines `--ai-3` (its text and icon colour), `--ai-gradient` and
+  `--ai-fill` (the fill switched under the app's dark mode); without them it uses neutral defaults.
+- A project that mounts its own Nginx vhost gets the panel only if that vhost has
+  `include /etc/nginx/server.d/*.conf;` in its `server` block. Only where the container cannot add the panel does the
+  layout carry the tag, right before `</body>` and without `data-sign-in`:
+  `<script src="{{ config('services.agent_chat.url') }}/overlay.js" defer></script>`
 
-### Signing in
+## Integrated workspace
 
-`orbit-link <name>` in the container prints a sign-in link. It works once, for about a minute, and signs in the
-browser that opens it. The first person ever to sign in becomes Orbit's admin. The same name always signs in as the
-same person, so `orbit-link` is also the way back in for someone who lost access.
+On every page the panel asks the app at `/_orbit-agent/sign-in` who is signed in. The same route signs that person in
+to Orbit when they open the panel. Signing out of the app signs that browser out of Orbit as well.
 
-A sign-in link lets anyone in as that person. Create one only when the user asks for it, for the name they give.
-
-## Orbit as a feature of the app
-
-Only on explicit request. The Laravel app becomes the door: for its signed-in user it asks the chat for a link and
-sends the browser there. Opening the link signs that person in to that browser for good, until the chat's key
-changes.
-
-The app reaches the chat at `http://localhost:3000` inside this container and the browser at `AGENT_CHAT_URL`,
-which the app reads from its own `.env`. The chat creates its key on its first start and keeps it in
-`/home/laravel/.config/agent-chat/chat-key`; the app reads it from there.
+Which people may use Orbit is the project's decision. If it is not clear, ask the user before writing the route.
 
 ```php
 // config/services.php
@@ -58,101 +62,85 @@ which the app reads from its own `.env`. The chat creates its key on its first s
 ],
 ```
 
-The key is a secret. It never reaches the browser and is never committed, logged or shown in a reply.
-
-
-### Requesting a sign-in link
-
-Server-side only:
-
-```http
-POST http://localhost:3000/api/auth/links
-Authorization: Bearer {chat key}
-Content-Type: application/json
-
-{ "name": "Ada Lovelace", "userRef": "42", "avatarUrl": "https://example.com/ada.png" }
-```
-
-- `name` is required. It is the name the person carries in the chat.
-- `userRef` is required: the person's stable id in the app, usually the user's primary key. The same `userRef`
-  always signs in as the same person. A name that already belongs to another `userRef` is refused.
-- `avatarUrl` is optional. When present, the chat fetches the picture and uses it as the person's head.
-- Answer `200`: `{ "path": "/?n=…&a=…&exp=…&nonce=…&sig=…" }`. The browser opens `{AGENT_CHAT_URL}{path}`.
-- The link works once and only for about a minute. Request it at the moment the person clicks, never earlier,
-  and never cache or store it.
-- `403` means the person was blocked by a chat admin: tell the user so, do not retry.
-- `401` means the key is wrong. `422` means the name or `userRef` is missing. `409` means the name already belongs
-  to another person: show the user that their name is taken in the chat, never retry under another name on your own.
-
-A route that signs the current user in and lands them in the chat:
+The chat creates the key on its first start. It is a secret: it never reaches the browser and is never committed,
+logged or shown in a reply.
 
 ```php
-Route::get('/agent-chat', function (Request $request) {
+// routes/web.php
+Route::get('/_orbit-agent/sign-in', function (Request $request) {
     $chat = config('services.agent_chat');
     $user = $request->user();
+    $permitted = $user !== null && $user->can('use-orbit');
+    $sessionRef = hash_hmac('sha256', $request->session()->getId(), config('app.key'));
 
-    $link = Http::withToken($chat['key'])
+    if ($request->expectsJson()) {
+        return response()->json([
+            'orbit' => true,
+            'person' => $permitted ? (string) $user->getKey() : null,
+            'session' => $permitted ? $sessionRef : null,
+        ]);
+    }
+
+    if ($user === null) {
+        return redirect()->guest(route('login'));
+    }
+    abort_unless($permitted, 403);
+
+    $path = Http::withToken($chat['key'])
         ->acceptJson()
         ->post("{$chat['internal_url']}/api/auth/links", array_filter([
             'name' => $user->name,
             'userRef' => (string) $user->getKey(),
             'avatarUrl' => $user->avatar_url,
+            'sessionRef' => $sessionRef,
         ]))
         ->throw()
         ->json('path');
 
-    return redirect()->away($chat['url'].$link);
-})->middleware('auth')->name('agent-chat');
+    return redirect()->away($chat['url'].$path);
+})->name('orbit.sign-in');
 ```
 
-Leave out `avatarUrl` if the app has no profile pictures. Link the route wherever the team wants the way into the
-chat, for example in the user menu.
+Replace `can('use-orbit')` with the project's own rule, and leave out `avatarUrl` if the app has no profile pictures.
 
-### Putting the chat panel into the app
+- **Never put the route behind `auth`** or any middleware that answers guests itself. Asked for JSON it always answers
+  `200`, with `null` for guests and people without permission. A `401`, a `404` or an HTML page counts as a standalone
+  project, and then guests see the button too.
+- The route needs the session, so it belongs in `routes/web.php`. If the app has several guards, use the one the
+  permitted people sign in with.
+- `person` and `userRef` are the same stable id. The same `userRef` always signs in as the same person.
+- `session` and `sessionRef` are the same value: 32 to 256 characters nobody can guess, never the session id itself.
+  Without `sessionRef`, signing out of the app leaves the person signed in to Orbit.
+- The link works once and only for about a minute. Request it only when the route is opened, never cache or store it.
+- The route opens in a frame of the app's own page. `X-Frame-Options: SAMEORIGIN` or `frame-ancestors 'self'` allow
+  that; `DENY` or `frame-ancestors 'none'` make the sign-in fail.
+- If the app already uses that path, choose another one and set it as `AGENT_CHAT_SIGN_IN_PATH` in the container's
+  environment, for example `/team/orbit`. Otherwise leave the variable unset.
 
-The chat serves a script that adds a chat button at the bottom right of a page. The button opens the chat in a
-panel on the right and pushes the page aside; on a phone the panel covers the page. The panel comes back after every page load the way it was left:
-open or closed, its width, the open conversation and any unsent text.
+What `POST /api/auth/links` answers besides `200`: `401` the key is wrong. `403` a chat admin blocked the person: tell
+the user, do not retry. `409` the name belongs to another person in the chat: tell the user, never retry under another
+name on your own. `422` the name or `userRef` is missing, or `sessionRef` has the wrong length.
 
-The panel appears on exactly the pages whose HTML contains the script tag, so the app decides in its own code where
-the chat is available. Put the tag right before `</body>` in the layout of the area that should have the chat,
-usually the admin layout:
+### Moving an earlier integration
 
-```blade
-{{-- resources/views/layouts/admin.blade.php --}}
-    @auth
-        <script src="{{ config('services.agent_chat.url') }}/overlay.js" data-sign-in="{{ route('agent-chat') }}" defer></script>
-    @endauth
-</body>
-```
+An app whose layout loads `overlay.js` with `data-sign-in` keeps working as it is. Leave it alone until the user
+orders the move, and until then keep `AGENT_CHAT_URL` out of the container's environment: older Orbit versions would show
+a second panel. To move it:
 
-If all pages share one layout, wrap the tag in a condition instead — any route name, role, permission or environment
-check the app already has:
+1. Add the route above. Carry over who was allowed to see the tag as the permission.
+2. Remove the tag from the layout. Point links to the old route, for example in the user menu, to the new one, then
+   remove the old route.
+3. Set `AGENT_CHAT_URL` in the container's environment, remove it from the app's `.env`, and have the container recreated.
 
-```blade
-@if (request()->routeIs('admin.*') && auth()->user()?->can('viewAdmin'))
-    <script src="{{ config('services.agent_chat.url') }}/overlay.js" data-sign-in="{{ route('agent-chat') }}" defer></script>
-@endif
-```
+The panel then appears on every page for permitted people, no longer only where the layout had the tag. Tell the user.
 
-If it is not clear which area should get the chat, ask the user before adding the tag.
+## Standalone
 
-- The script takes care of itself: no build step, no styles, no Vite entry. It does nothing inside an iframe and
-  never loads twice. The app's tag comes before the one the container adds, so its `data-sign-in` takes effect.
-- A chat admin can switch the widget off in the chat's settings (Admin → Website widget); the tag then does nothing and
-  the chat still works in its own tab. Leave the tag in place rather than removing it for that.
-- The panel only loads the chat once it is opened. Moving between pages with and without the tag hides the panel
-  and brings it back as it was on the next page that has it.
-- `data-sign-in` points to the route above and is required whenever the app has a login. When the panel finds the
-  person not yet signed in to the chat, it opens that route once inside the panel, and "Open in new tab" in the
-  chat's header opens it in a new tab, so render the tag only for signed-in users. Without it the panel only works for a browser
-  already signed in to the chat, and "Open in new tab" opens the chat itself.
-- `data-title="{{ config('app.name') }}"` is optional and names the chat in the browser tab for everyone.
-- The launcher takes the app's colours when `:root` defines `--ai-3` (its text and icon colour), `--ai-gradient` and
-  `--ai-fill` (the fill switched under the app's dark mode); without them it uses neutral defaults.
-- If the app sends a `Content-Security-Policy`, allow `AGENT_CHAT_URL` in `script-src` and `frame-src`.
-- The panel signs in by showing the route inside a frame of the app's own page. `X-Frame-Options: SAMEORIGIN` or
-  `frame-ancestors 'self'` allow that; `DENY` or `frame-ancestors 'none'` on that route make the sign-in fail.
-- The agent is told which page of the app the person sees beside the panel, so "this page" in a message refers to it.
-- Fixed elements of the app (sticky headers, toasts) do not move with the page when the panel opens. That is
-  accepted; do not rework the app's layout for it.
+`orbit-link <name>` in the container prints a sign-in link. It works once, for about a minute, and signs in the
+browser that opens it. The first person ever to sign in becomes Orbit's admin. The same name always signs in as the
+same person, so `orbit-link` is also the way back in for someone who lost access.
+
+Everyone else comes in through Orbit: an admin invites them or makes them a new sign-in link (Settings → Admin →
+People), and a signed-in person adds devices with "Sign in another device" (Settings → Remote control).
+
+A sign-in link lets anyone in as that person. Create one only when the user asks for it, for the name they give.
