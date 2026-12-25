@@ -19,5 +19,5 @@
 ## robots.txt aus Laravel-Route kommt mit Status 404 <!-- chat:4726a12e -->
 
 ### Release
-- [ ] Images mit robots.txt-Korrektur veröffentlichen
+- [x] Images mit robots.txt-Korrektur veröffentlichen
   Von Jonas noch nicht freigegeben. dev pushen, in main mergen, dann den Workflow "Build and Push Multi-Arch Images" für alle PHP-Varianten starten. Danach in iza-website-2026 das neue Image ziehen, Container neu erstellen und den Status von https://izaachen.de/robots.txt prüfen (erwartet: 200).
