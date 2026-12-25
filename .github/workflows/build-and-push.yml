@@ -6,7 +6,7 @@ on:
             build_php84:
                 description: 'Build PHP 8.4'
                 type: boolean
-                default: true
+                default: false
             build_php85:
                 description: 'Build PHP 8.5'
                 type: boolean
