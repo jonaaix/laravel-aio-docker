@@ -275,8 +275,8 @@ RUN --mount=type=tmpfs,target=/tmp/npm-cache \
    && npm install -g --ignore-scripts /tmp/claude-threads-src/claude-threads-*.tgz \
    && npm install -g opencode-ai@latest \
    && cd /; \
-    fi; \
-    rm -rf /tmp/claude-threads-src
+    fi \
+ && rm -rf /tmp/claude-threads-src
 
 # Marks this as the beta build (empty for the official fpm-claude image). The entrypoint
 # banner reads it to print "LARAVEL AIO BETA".
