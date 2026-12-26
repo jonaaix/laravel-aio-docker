@@ -250,8 +250,11 @@ ARG CACHEBUST_NPM_GLOBAL=initial
 RUN echo "npm-global cache key: ${CACHEBUST_NPM_GLOBAL}" \
  && npm install -g @playwright/mcp@latest @upstash/context7-mcp@latest @openai/codex@latest
 
-RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://bun.sh/install && bash /tmp/installer.sh && rm /tmp/installer.sh \
- && npm install -g @opencode/cli@latest
+# OpenCode runs from its own copy of the binary; npm leaves every CPU and libc variant beside it, about 270 MB each.
+RUN --mount=type=tmpfs,target=/tmp/npm-cache \
+    curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://bun.sh/install && bash /tmp/installer.sh && rm /tmp/installer.sh \
+ && npm install -g @opencode/cli@latest --cache /tmp/npm-cache \
+ && rm -r /opt/npm-global/lib/node_modules/@opencode/cli/node_modules/@opencode
 
 # The public image carries only the starter; it fetches the encrypted chat into the home directory and keeps it updated.
 COPY --chown=laravel:laravel ./src/php-fpm-orbit/starter/ /opt/agent-chat/
