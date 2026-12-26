@@ -247,7 +247,9 @@ USER laravel
 # CLAUDE_THREADS_BETA=1 to install claude-threads from the feature branch instead (see below).
 ARG CACHEBUST_NPM_GLOBAL=initial
 ARG CLAUDE_THREADS_BETA=
-RUN echo "npm-global cache key: ${CACHEBUST_NPM_GLOBAL}" \
+RUN --mount=type=tmpfs,target=/tmp/npm-cache \
+    export NPM_CONFIG_CACHE=/tmp/npm-cache \
+ && echo "npm-global cache key: ${CACHEBUST_NPM_GLOBAL}" \
  && npm install -g @playwright/mcp@latest @upstash/context7-mcp@latest @openai/codex@latest \
  && if [ -z "$CLAUDE_THREADS_BETA" ]; then npm install -g claude-threads@latest; fi
 
@@ -260,20 +262,21 @@ RUN echo "npm-global cache key: ${CACHEBUST_NPM_GLOBAL}" \
 # CACHEBUST_NPM_GLOBAL so every build refreshes opencode. The source is copied for both
 # variants (Docker has no conditional COPY); the official fpm-claude image never builds it.
 COPY --chown=laravel:laravel ./src/claude-threads /tmp/claude-threads-src
-RUN if [ -n "$CLAUDE_THREADS_BETA" ]; then \
+RUN --mount=type=tmpfs,target=/tmp/npm-cache \
+    if [ -n "$CLAUDE_THREADS_BETA" ]; then \
       echo "claude-threads beta cache key: ${CACHEBUST_NPM_GLOBAL}" \
    && curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://bun.sh/install && bash /tmp/installer.sh && rm /tmp/installer.sh \
    && cd /tmp/claude-threads-src \
    && node -e "const f='package.json',fs=require('fs');const p=JSON.parse(fs.readFileSync(f));p.version='999.0.0';fs.writeFileSync(f,JSON.stringify(p,null,2))" \
-   && export PATH="$HOME/.bun/bin:$PATH" HUSKY=0 \
+   && export PATH="$HOME/.bun/bin:$PATH" HUSKY=0 NPM_CONFIG_CACHE=/tmp/npm-cache BUN_INSTALL_CACHE_DIR=/tmp/npm-cache/bun \
    && bun install \
    && bun run build \
    && npm pack --ignore-scripts \
    && npm install -g --ignore-scripts /tmp/claude-threads-src/claude-threads-*.tgz \
    && npm install -g opencode-ai@latest \
    && cd /; \
-    fi; \
-    rm -rf /tmp/claude-threads-src
+    fi \
+ && rm -rf /tmp/claude-threads-src
 
 # Marks this as the beta build (empty for the official fpm-claude image). The entrypoint
 # banner reads it to print "LARAVEL AIO BETA".
