@@ -247,8 +247,9 @@ USER laravel
 
 # Install MCP servers + the Codex CLI globally (as laravel, into the laravel-owned NPM_CONFIG_PREFIX).
 ARG CACHEBUST_NPM_GLOBAL=initial
-RUN echo "npm-global cache key: ${CACHEBUST_NPM_GLOBAL}" \
- && npm install -g @playwright/mcp@latest @upstash/context7-mcp@latest @openai/codex@latest
+RUN --mount=type=tmpfs,target=/tmp/npm-cache \
+    echo "npm-global cache key: ${CACHEBUST_NPM_GLOBAL}" \
+ && npm install -g @playwright/mcp@latest @upstash/context7-mcp@latest @openai/codex@latest --cache /tmp/npm-cache
 
 # OpenCode runs from its own copy of the binary; npm leaves every CPU and libc variant beside it, about 270 MB each.
 RUN --mount=type=tmpfs,target=/tmp/npm-cache \
