@@ -10,12 +10,12 @@ sans-serif, monospace). Finished when the published images pass the check: `fc-m
 
 - [x] Reproduced in `1.3-php8.5-fpm`; Debian images checked
 - [x] `apk del ghostscript-fonts` in `src/php-{fpm,frankenphp,roadrunner,openswoole}/Dockerfile`, CHANGELOG
-- [x] `fpm` and `frankenphp` built locally and checked; `roadrunner` and `openswoole` are checked once published
-- [ ] Released: `dev` into `main`, workflow run, published tags checked
+- [x] `fpm` and `frankenphp` built locally and checked
+- [x] Released 2026-12-26 for PHP 8.5; all four published tags pass the check on arm64, `fpm` also on amd64
 
 ## State
 
-- The fix is in the Dockerfiles; the published Alpine images still have the bug.
+- Done; the published PHP 8.5 Alpine images contain the fix.
 
 ## Decisions
 
