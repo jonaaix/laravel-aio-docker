@@ -78,13 +78,15 @@ ADD https://github.com/mlocati/install-php-extensions/releases/latest/download/i
 
 # Install PHP Extensions (grouped in one layer for optimization)
 # openswoole separately: it needs symbols from sockets, and the default ini name would load it first.
+# ghostscript-fonts comes with imagick; Chromium does not draw its Type1 fonts, which leaves PDFs without text.
 RUN chmod +x /usr/local/bin/install-php-extensions && \
     install-php-extensions --install-composer \
     gd bcmath bz2 calendar iconv intl mbstring pcov \
     mysqli pdo_mysql pdo_pgsql soap zip gmp ldap \
     exif memcached redis imap pcntl openssl tokenizer ftp \
     xml ctype json imagick sockets opcache xdebug && \
-    install-php-extensions --ini-basename='xx-{priority}-{name}' openswoole
+    install-php-extensions --ini-basename='xx-{priority}-{name}' openswoole \
+ && apk del ghostscript-fonts
 
 # Configure Nginx
 COPY ./src/shared/nginx/nginx.base.conf /etc/nginx/nginx.conf
