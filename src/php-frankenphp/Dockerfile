@@ -77,12 +77,14 @@ RUN chown -R laravel:laravel /home/laravel/.bashrc /home/laravel/.config
 ADD https://github.com/mlocati/install-php-extensions/releases/latest/download/install-php-extensions /usr/local/bin/
 
 # Install PHP Extensions (grouped in one layer for optimization)
+# ghostscript-fonts comes with imagick; Chromium does not draw its Type1 fonts, which leaves PDFs without text.
 RUN chmod +x /usr/local/bin/install-php-extensions && \
     install-php-extensions --install-composer \
     gd bcmath bz2 calendar iconv intl mbstring pcov \
     mysqli pdo_mysql pdo_pgsql soap zip gmp ldap \
     exif memcached redis imap pcntl openssl tokenizer ftp \
-    xml ctype json imagick sockets opcache xdebug
+    xml ctype json imagick sockets opcache xdebug \
+ && apk del ghostscript-fonts
 
 # Configure Nginx
 COPY ./src/shared/nginx/nginx.base.conf /etc/nginx/nginx.conf
