@@ -139,8 +139,7 @@ COPY --chown=laravel:laravel src/php-fpm-orbit/starter/ /opt/agent-chat/
 
 RUN curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o /tmp/installer.sh https://claude.ai/install.sh && bash /tmp/installer.sh && rm /tmp/installer.sh
 
-# Playwright runs as one shared HTTP server, so parallel agents get their own browser context. It answers only to the
-# name `localhost`, not to 127.0.0.1.
+# The URL must say `localhost`: the Playwright MCP rejects requests addressed to 127.0.0.1.
 RUN claude mcp add --transport http --scope user playwright http://localhost:9223/mcp \
  && claude mcp add --transport stdio --scope user context7 -- npx -y @upstash/context7-mcp
 
