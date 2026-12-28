@@ -10,6 +10,7 @@ verify_dev_source() {
 
 prepare_dev_source() {
    download_go_modules
+   warm_go_build_cache
    install_js_dependencies
 }
 
@@ -20,5 +21,15 @@ download_go_modules() {
    else
       log_error "Downloading Go modules failed"
       exit 1
+   fi
+}
+
+# A build error only warns: air reports it again and retries on every change, so it can still be fixed from inside.
+warm_go_build_cache() {
+   log_info "Compiling the application..."
+   if go build -o /dev/null .; then
+      log_ok "Application compiled"
+   else
+      log_warn "The application does not compile yet"
    fi
 }

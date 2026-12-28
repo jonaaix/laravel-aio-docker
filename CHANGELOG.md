@@ -11,6 +11,7 @@
 - Fix PDFs without text from Chromium in the Alpine variants (`fpm`, `frankenphp`, `roadrunner`, `openswoole`) whenever a page uses a standard font such as Arial, `serif`, `sans-serif` or `monospace`. The new PHP extension installer added `ghostscript-fonts` alongside `imagick`; its Type1 fonts took over the standard font names, and Chromium does not draw them. The package is removed again, so FreeFont answers for these names as before. `fpm-claude` is not affected.
 - Keep the npm download cache out of `fpm-claude`. It duplicated Codex, claude-threads and the MCP servers and took about 340 MB of the unpacked image.
 - Add `ENABLE_REVERB_SERVER` to the `go` variant: Supervisor runs the framework's WebSocket server (`reverb:start`, port 8080) next to the web server, from the compiled binary or, with `ENV_DEV=true`, through air with live reload.
+- Compile the application once before the processes start in the `go` variant's development mode. On a first start with an empty `/go` volume, web server, queue worker, scheduler and WebSocket server each compiled everything at the same time. A build error is logged and does not stop the container.
 
 ## Version 1.3.8
 - **Remove the `ai-agent` variant.** The PHP-free agent runtime is no longer built; the published `1.3-ai-agent` tag stays in the registry but gets no further updates. Use `fpm-claude` for AI-assisted work.
