@@ -63,7 +63,7 @@ RUN mkdir -p /go /app/node_modules \
 WORKDIR /app
 USER laravel
 
-EXPOSE 8000
+EXPOSE 8000 8080
 
 SHELL ["/bin/bash", "-c"]
 
@@ -75,6 +75,7 @@ ENV CGO_ENABLED=0
 ENV PATH=/usr/local/go/bin:/go/bin:$PATH
 ENV ENABLE_QUEUE_WORKER=false
 ENV ENABLE_SCHEDULE_WORKER=false
+ENV ENABLE_REVERB_SERVER=false
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD ["/scripts/healthcheck.sh"]
 

@@ -30,6 +30,7 @@ init_supervisor_config
 supervisor_add_web_server
 supervisor_add_queue_if_enabled
 supervisor_add_schedule_if_enabled
+supervisor_add_reverb_if_enabled
 supervisor_add_vite_dev_if_enabled
 start_supervisor
 
