@@ -58,16 +58,6 @@ supervisor_add_reverb_if_enabled() {
    _supervisor_append "reverb-server.conf"
 }
 
-# Playwright MCP HTTP daemon — registered globally in the image as
-# `claude mcp add --transport http playwright http://localhost:9223/mcp`. Runs in both
-# fpm-claude variants regardless of ENABLE_CLAUDE_THREADS: an interactive shell can
-# open a Claude session at any time and expects the MCP to already be up.
-supervisor_add_playwright_mcp() {
-   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
-   log_step "Adding Playwright MCP server..."
-   _supervisor_append "playwright-mcp.conf"
-}
-
 # claude-threads worker — opt-in in the fpm-claude variants
 # via ENABLE_CLAUDE_THREADS (legacy alias: DEV_ENABLE_CLAUDE_THREADS). Not tied to ENV_DEV.
 # _ai_threads_enabled is defined in claude.sh (sourced before this runs).
@@ -76,14 +66,6 @@ supervisor_add_claude_threads_if_enabled() {
    _ai_threads_enabled || return 0
    log_step "Adding claude-threads worker..."
    _supervisor_append "claude-threads.conf"
-}
-
-# Agent chat — only in fpm-orbit (IMAGE_ORBIT=1), opt-in via ENABLE_AGENT_CHAT.
-supervisor_add_agent_chat_if_enabled() {
-   [ "$IMAGE_ORBIT" = "1" ] || return 0
-   [ "$ENABLE_AGENT_CHAT" = "true" ] || return 0
-   log_step "Adding agent chat..."
-   _supervisor_append "agent-chat.conf"
 }
 
 supervisor_add_vite_dev_if_enabled() {

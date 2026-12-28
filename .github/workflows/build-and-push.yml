@@ -47,6 +47,10 @@ on:
                 description: 'Build Go (PHP-independent)'
                 type: boolean
                 default: true
+            build_go_orbit:
+                description: 'Build Go Orbit (PHP-independent)'
+                type: boolean
+                default: true
             build_rust:
                 description: 'Build Rust (PHP-independent)'
                 type: boolean
@@ -118,6 +122,10 @@ jobs:
 
                   if [[ "${{ inputs.build_go }}" == "true" ]]; then
                       compiled+=("go")
+                  fi
+
+                  if [[ "${{ inputs.build_go_orbit }}" == "true" ]]; then
+                      compiled+=("go-orbit")
                   fi
 
                   if [[ "${{ inputs.build_rust }}" == "true" ]]; then
@@ -239,6 +247,8 @@ jobs:
                   context: .
                   file: ./src/${{ matrix.runtime }}/Dockerfile
                   platforms: linux/amd64,linux/arm64
+                  build-args: |
+                      ${{ matrix.runtime == 'go-orbit' && format('CACHEBUST_NPM_GLOBAL={0}-{1}', github.run_id, github.run_attempt) || '' }}
                   tags: ${{ steps.meta.outputs.tags }}
                   labels: ${{ steps.meta.outputs.labels }}
                   push: true
