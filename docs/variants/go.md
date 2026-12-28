@@ -54,7 +54,7 @@ services:
 What changes in development mode:
 
 - `/app/go.mod` must exist instead of `/app/app`. `APP_KEY` may come from the project's `.env`.
-- `go mod download` runs once before the processes start, so they do not download in parallel.
+- `go mod download` and one `go build` run before the processes start, so they do not download and compile everything in parallel. A build error does not stop the container.
 - `npm install` runs when `node_modules` is empty, or on every start with `DEV_FORCE_NPM_INSTALL`.
 - Migrations and seeders do not run on boot. Run them yourself: `docker compose exec app go run . migrate`.
 - Web server: `air`. Queue worker: `air -tmp_dir storage/framework/air-queue -build.args_bin queue:work`. Scheduler: the same with `air-schedule` and `schedule:work`. Reverb: the same with `air-reverb` and `reverb:start`.
