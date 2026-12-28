@@ -41,6 +41,19 @@ supervisor_add_schedule_if_enabled() {
    _supervisor_append_program "schedule-worker"
 }
 
+supervisor_add_reverb_if_enabled() {
+   if [ ! -f /etc/supervisor/conf.d/reverb-server.conf ]; then
+      [ "$ENABLE_REVERB_SERVER" = "true" ] && log_warn "ENABLE_REVERB_SERVER=true has no effect in the ${IMAGE_VARIANT} image"
+      return 0
+   fi
+   if [ "$ENABLE_REVERB_SERVER" != "true" ]; then
+      log_skip "Reverb server disabled (ENABLE_REVERB_SERVER != true)"
+      return 0
+   fi
+   log_step "Adding Reverb server..."
+   _supervisor_append_program "reverb-server"
+}
+
 supervisor_add_vite_dev_if_enabled() {
    if ! dev_mode || [ "$DEV_NPM_RUN_DEV" != "true" ]; then
       return 0

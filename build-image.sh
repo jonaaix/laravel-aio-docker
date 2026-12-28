@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Usage: ./build-image.sh <phpVersion> <imageType> [--push] [--platform=<platform>]
-#        ./build-image.sh go|rust [--push] [--platform=<platform>]
+#        ./build-image.sh go|go-orbit|rust [--push] [--platform=<platform>]
 # Example: ./build-image.sh 8.4 fpm
 # Example: ./build-image.sh go
 # Example: ./build-image.sh rust
@@ -14,14 +14,14 @@ imageVersion=1.3
 set -e
 
 # Validate required arguments
-if [ "$1" = "go" ] || [ "$1" = "rust" ]; then
+if [ "$1" = "go" ] || [ "$1" = "go-orbit" ] || [ "$1" = "rust" ]; then
   phpVersion=""
   imageType="$1"
   shift 1
 elif [ $# -lt 2 ]; then
   echo "❌ Error: Missing required arguments"
   echo "Usage: $0 <phpVersion> <imageType> [--push] [--platform=<platform>]"
-  echo "       $0 go|rust [--push] [--platform=<platform>]"
+  echo "       $0 go|go-orbit|rust [--push] [--platform=<platform>]"
   echo "Example: $0 8.4 fpm"
   echo "Example: $0 8.4 fpm --push --platform=linux/arm64"
   exit 1

@@ -3,10 +3,12 @@
 # composes the prompt from shared + variant-specific fragments, and layers a
 # user-supplied persona on top.
 
+_ships_claude() { [ -d /opt/claude-defaults ]; }
+
 # AI feature toggles. All opt-in and NOT tied to ENV_DEV. Canonical names:
 # ENABLE_CLAUDE_THREADS (the claude-threads bridge), ENABLE_AI_NONTECH_MODE,
 # ENABLE_AI_SOFTDEV_MODE. The legacy DEV_ENABLE_CLAUDE_* names stay as hidden aliases.
-# The fpm-orbit image ships the agent chat instead of claude-threads, so the toggle has nothing to start there.
+# The Orbit images ship the agent chat instead of claude-threads, so the toggle has nothing to start there.
 _ai_threads_enabled() { [ "$IMAGE_ORBIT" != "1" ] && { [ "$ENABLE_CLAUDE_THREADS" = "true" ] || [ "$DEV_ENABLE_CLAUDE_THREADS" = "true" ]; }; }
 _ai_nontech_enabled() { [ "$ENABLE_AI_NONTECH_MODE" = "true" ] || [ "$DEV_ENABLE_CLAUDE_NONTECH_MODE" = "true" ]; }
 _ai_softdev_enabled() { [ "$ENABLE_AI_SOFTDEV_MODE" = "true" ] || [ "$DEV_ENABLE_CLAUDE_SOFTDEV_MODE" = "true" ]; }
@@ -29,7 +31,7 @@ _claude_append() {
 # makes isProfileLocked return false. Glob ms-playwright* to cover both cache dir names and
 # any future rename. Only meaningful for the browser-capable variants.
 cleanup_playwright_locks() {
-   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
+   _ships_claude || return 0
    local base removed=0
    for base in "${HOME:-/home/laravel}"/.cache/ms-playwright*; do
       [ -d "$base" ] || continue
@@ -46,7 +48,7 @@ cleanup_playwright_locks() {
 # claude) always finds a live server. Supervisor starts the MCP by priority but doesn't
 # wait for readiness — this bridges that gap. 45s covers cold Chromium launch.
 wait_for_playwright_mcp() {
-   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
+   _ships_claude || return 0
    local host=127.0.0.1 port=9223 timeout=45
    log_wait "Waiting for Playwright MCP on ${host}:${port}..."
    while [ $timeout -gt 0 ]; do
@@ -63,7 +65,7 @@ wait_for_playwright_mcp() {
 }
 
 claude_init() {
-   [ "$IMAGE_VARIANT" = "fpm-claude" ] || return 0
+   _ships_claude || return 0
 
    mkdir -p /home/laravel/.claude
    # settings.json is user-owned: seed it once from the defaults, afterwards only
@@ -84,7 +86,7 @@ claude_init() {
    _ai_nontech_enabled && _claude_append CLAUDE.nontech.md
    _ai_softdev_enabled && _claude_append CLAUDE.softdev.md
 
-   # Only the fpm-orbit image serves the agent chat, so only there the agent learns how to connect the app to it.
+   # Only the Orbit images serve the agent chat, so only there the agent learns how to connect the app to it.
    if [ "$IMAGE_ORBIT" = "1" ] && [ -d /opt/claude-defaults/skills/agent-chat-integration ]; then
       mkdir -p /home/laravel/.claude/skills
       rm -rf /home/laravel/.claude/skills/agent-chat-integration
@@ -107,4 +109,22 @@ claude_init() {
    [ -f /opt/claude-defaults/.claude.json ] && node /scripts/merge-mcp-servers.js
 
    return 0
+}
+
+# Playwright MCP HTTP daemon — registered globally in the image as
+# `claude mcp add --transport http playwright http://localhost:9223/mcp`. Runs in every
+# image that ships Claude, regardless of ENABLE_CLAUDE_THREADS: an interactive shell can
+# open a Claude session at any time and expects the MCP to already be up.
+supervisor_add_playwright_mcp() {
+   _ships_claude || return 0
+   log_step "Adding Playwright MCP server..."
+   _supervisor_append "playwright-mcp.conf"
+}
+
+# Agent chat — only in the Orbit images (IMAGE_ORBIT=1), opt-in via ENABLE_AGENT_CHAT.
+supervisor_add_agent_chat_if_enabled() {
+   [ "$IMAGE_ORBIT" = "1" ] || return 0
+   [ "$ENABLE_AGENT_CHAT" = "true" ] || return 0
+   log_step "Adding agent chat..."
+   _supervisor_append "agent-chat.conf"
 }
